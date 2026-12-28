@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 
 const SOURCE_LABEL: Record<Source, string> = { dashboard: "Dashboard", github: "GitHub", linear: "Linear", slack: "Slack", onboarding: "Onboarding" };
 
-/** Every other webhook state is a problem, which the detail already lists above its readings. */
+/** Cualquier otro estado del webhook es un problema, que el detalle ya enumera encima de sus lecturas. */
 const HOOK_HERE = "The GitHub App sends its webhooks to this factory.";
 
 const METHOD = { api_key: "API key", subscription: "Subscription" } as const;
@@ -76,7 +76,7 @@ function Sources({ r, now }: { r: HealthReadings; now: Date }) {
   );
 }
 
-/** Which harnesses can run, and on what: the server key runs Claude Code with no saved connection. */
+/** Which harnesses can run, and on what: the server key runs DeepSeek with no saved connection. */
 function connectionsReading(r: HealthReadings): string {
   const runs = [...(r.serverKey ? [`${HARNESSES.claude.label} on the server key`] : []), ...r.connections.map((c) => `${HARNESSES[c.provider].label} on ${METHOD_ON[c.method]}`)];
   return runs.length > 0 ? runs.join(" · ") : "No harness can run";
@@ -85,7 +85,7 @@ function connectionsReading(r: HealthReadings): string {
 function Connections({ r, now }: { r: HealthReadings; now: Date }) {
   return (
     <Rows>
-      <dt>Claude Code server key</dt>
+      <dt>DeepSeek server key</dt>
       <dd data-server-key={r.serverKey}>{r.serverKey ? "Set" : "Not set"}</dd>
       {r.connections.map((c) => (
         <div key={c.provider} className="contents" data-provider={c.provider}>

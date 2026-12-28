@@ -27,7 +27,7 @@ export const jobClaimed = defineEvent(
 
 export const jobArchived = defineEvent("job", "job.archived", 1, z.strictObject({ move_id: id }));
 
-/** A stage move decideStage applied. `move_id` is the move's own id, which decideStage dedupes on. */
+/** Un movimiento de etapa que aplicó decideStage. `move_id` es el id propio del movimiento, con el que decideStage deduplica. */
 export const jobStageChanged = defineEvent(
   "job",
   "job.stage_changed",
@@ -54,7 +54,7 @@ export const attemptIfLater = (attempt: AttemptNumber): AttemptNumber | undefine
 
 export const DELIVERY_JOBS_MAX = 500;
 
-/** A webhook delivery or source event the factory received, and what it decided. */
+/** Una entrega de webhook o evento de fuente que recibió la fábrica, y lo que decidió. */
 export const deliveryRecorded = defineEvent(
   "delivery",
   "delivery.recorded",

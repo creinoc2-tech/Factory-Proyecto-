@@ -7,7 +7,7 @@ const PACKAGE_JSON = "package.json";
 
 export type Scripts = Readonly<Record<string, string>>;
 
-/** The string-valued `scripts` of a package.json text; null when it is missing or not JSON. */
+/** Los `scripts` con valor de texto de un package.json; null cuando falta o no es JSON. */
 export function scriptsOf(packageJson: string | null): Scripts | null {
   if (packageJson === null) return null;
   try {
@@ -21,8 +21,9 @@ export function scriptsOf(packageJson: string | null): Scripts | null {
 const RUNS_SCRIPT = /\b(?:bun|npm|pnpm|yarn)\s+(?:run\s+)?([\w][\w:.-]*)/g;
 
 /**
- * The scripts the commands run in any of these versions, following one script calling another. A
- * script only the head has counts too, so adding one is as visible as changing one.
+ * Los scripts que ejecutan los comandos en cualquiera de estas versiones, siguiendo cuando un script
+ * llama a otro. Un script que solo está en el head también cuenta, así que agregar uno se nota igual
+ * que cambiar uno.
  */
 export function usedScripts(commands: readonly string[], ...versions: readonly Scripts[]): string[] {
   const used = new Set<string>();
@@ -40,9 +41,10 @@ export function usedScripts(commands: readonly string[], ...versions: readonly S
 }
 
 /**
- * Why this PR edits what the factory trusts, one reason each; empty when it doesn't. `required` is
- * the recorded recipe's checks, null for a repo whose checks are its package.json scripts. `base`
- * and `head` are the two versions of package.json's scripts; null when one couldn't be read.
+ * Por qué este PR edita aquello en lo que confía la fábrica, un motivo cada uno; vacío cuando no lo
+ * hace. `required` son los checks de la receta registrada, null para un repo cuyos checks son los
+ * scripts de su package.json. `base` y `head` son las dos versiones de los scripts de package.json;
+ * null cuando no se pudo leer una.
  */
 export function trustedEdits({ files, required, base, head }: { files: readonly string[]; required: readonly PlannedCheck[] | null; base: Scripts | null; head: Scripts | null }): string[] {
   const reasons: string[] = [];

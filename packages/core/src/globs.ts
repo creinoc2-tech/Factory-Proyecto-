@@ -1,6 +1,6 @@
 const escape = (text: string) => text.replace(/[.+^${}()|[\]\\]/g, "\\$&");
 
-/** `**` spans directories, `*` and `?` stay inside one; a leading `**\/` also matches the root. */
+/** `**` abarca directorios, `*` y `?` se quedan dentro de uno; un `**\/` al inicio también coincide con la raíz. */
 export function globToRegExp(glob: string) {
   let source = "";
   for (let i = 0; i < glob.length; i++) {

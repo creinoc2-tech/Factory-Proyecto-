@@ -114,7 +114,7 @@ export class LocalSandboxApi {
     renameSync(draft, `${this.entries}/${id}.json`);
   }
 
-  /** Fails like a dropped connection, before running anything. */
+  /** Fallan como una conexión caída, antes de ejecutar nada. */
   dropNextExecs(n: number): void {
     this.failExec += n;
   }
@@ -206,7 +206,7 @@ export class LocalSandboxApi {
   }
 }
 
-/** Under bun-types, @types/node 26 types AbortSignal instances as `{}`. */
+/** Con bun-types, @types/node 26 tipa las instancias de AbortSignal como `{}`. */
 type Signal = { aborted: boolean; addEventListener(type: "abort", listener: () => void, opts: { once: boolean }): void };
 
 async function* events(child: ChildProcess, abort?: AbortSignal): AsyncIterable<ExecEvent> {

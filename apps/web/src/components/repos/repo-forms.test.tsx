@@ -7,7 +7,7 @@ import type { RepoPolicyState } from "../../app/(dashboard)/repos/policy-action"
 
 GlobalRegistrator.register();
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-// happy-dom's requestSubmit throws on a form whose submit button React rendered, so dispatch what a browser would.
+// requestSubmit de happy-dom lanza error con un formulario cuyo botón de envío renderizó React, así que despacha lo que haría un navegador.
 HTMLFormElement.prototype.requestSubmit = function (this: HTMLFormElement) {
   this.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }));
 };
@@ -16,12 +16,12 @@ let policySent: FormData[] = [];
 let secretSent: FormData[] = [];
 let heldSecret: { release: (state: SecretState) => void } | null = null;
 let heldPolicy: { release: () => void } | null = null;
-// The fake router answers only while this file's tests run; other test files keep the real one.
+// El router falso responde solo mientras corren las pruebas de este archivo; los demás archivos de prueba conservan el real.
 let faking = false;
 let holdPolicy = false;
 
 mock.module("next/navigation", () => ({ ...navigation, useRouter: () => (faking ? { refresh: () => {} } : navigation.useRouter()) }));
-/** Saves as the server does: the cap as a number, whatever its spelling, at the next revision. */
+/** Guarda como lo hace el servidor: el tope como número, sea cual sea su escritura, en la siguiente revisión. */
 const savePolicy = async (_previous: RepoPolicyState, form: FormData): Promise<RepoPolicyState> => {
   policySent.push(form);
   if (holdPolicy) {
@@ -68,7 +68,7 @@ const submitPolicy = () => act(async () => fireEvent.submit(document.querySelect
 test("a refresh under unsaved policy edits keeps the revision the fields were loaded from, so the save can be refused as stale", async () => {
   const view = render(policyForm(DEFAULT_REPO_POLICY, 1));
   await act(async () => fireEvent.input(maxRunning(), { target: { value: "9" } }));
-  // Another tab turned auto-merge off, and a secret save on this page re-read it.
+  // Otra pestaña desactivó auto-merge, y un guardado de secreto en esta página lo volvió a leer.
   view.rerender(policyForm({ ...DEFAULT_REPO_POLICY, autonomy: "off" }, 2));
   expect(maxRunning().value, "the edit survives the refresh").toBe("9");
   await submitPolicy();
@@ -88,7 +88,7 @@ test("after its own save the policy form adopts the revision and policy the save
   await act(async () => fireEvent.input(maxRunning(), { target: { value: "03" } }));
   await submitPolicy();
   expect(maxRunning().value, "the field shows the saved cap").toBe("3");
-  // No refresh needed: the save's own answer carries the revision it wrote.
+  // No hace falta refrescar: la propia respuesta del guardado trae la revisión que escribió.
   await act(async () => fireEvent.input(maxRunning(), { target: { value: "04" } }));
   await submitPolicy();
   expect(policySent.map((form) => [form.get("revision"), form.get("maxRunning")])).toEqual([
@@ -114,7 +114,7 @@ test("the policy fields are read-only while a save runs, so the saved policy nev
 test("a refresh whose policy the fields already show takes its revision even though the form had unsaved edits", async () => {
   const view = render(policyForm(DEFAULT_REPO_POLICY, 1));
   await act(async () => fireEvent.input(maxRunning(), { target: { value: "7" } }));
-  // Another tab saved the very same cap.
+  // Otra pestaña guardó exactamente el mismo tope.
   view.rerender(policyForm({ ...DEFAULT_REPO_POLICY, maxRunning: 7 }, 2));
   expect(document.body.textContent, "the form is clean again").not.toContain("Unsaved changes");
   await act(async () => fireEvent.input(maxRunning(), { target: { value: "8" } }));

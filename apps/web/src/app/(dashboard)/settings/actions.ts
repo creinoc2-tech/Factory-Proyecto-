@@ -16,7 +16,7 @@ const RequestId = z.uuid();
 const Revision = z.string().regex(/^\d+$/).transform(Number);
 
 const numberOf = (value: FormDataEntryValue | null) => (typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN);
-/** A rate typed with a decimal comma, as a German keyboard does, reads as the same price. */
+/** Una tarifa escrita con coma decimal, como en un teclado alemán, se lee como el mismo precio. */
 const priceOf = (value: FormDataEntryValue | null) => numberOf(typeof value === "string" && /^\s*\d*,\d*\s*$/.test(value) ? value.replace(",", ".") : value);
 
 const settingsOf = (form: FormData) =>

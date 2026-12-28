@@ -1,4 +1,4 @@
--- Postgres refuses a value added by ALTER TYPE ... ADD VALUE until its transaction commits, and the migrator runs pending migrations in one transaction, so the enum is rebuilt instead.
+-- Postgres rechaza un valor añadido con ALTER TYPE ... ADD VALUE hasta que se confirma su transacción, y el migrador ejecuta las migraciones pendientes en una sola transacción, así que en su lugar se reconstruye el enum.
 DROP INDEX "base_snapshots_ready";--> statement-breakpoint
 ALTER TABLE "base_snapshots" DROP CONSTRAINT "base_snapshots_finished_iff_settled";--> statement-breakpoint
 ALTER TABLE "base_snapshots" DROP CONSTRAINT "base_snapshots_ready_has_snapshot";--> statement-breakpoint

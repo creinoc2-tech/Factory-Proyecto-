@@ -13,5 +13,5 @@ export const codePointCut = (s: string, n: number) => {
   return high >= 0xd800 && high <= 0xdbff ? n - 1 : n;
 };
 
-/** The zod `.max()`s count the same UTF-16 units. */
+/** Los `.max()` de zod cuentan las mismas unidades UTF-16. */
 export const clip = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, codePointCut(s, max - 1))}…`);

@@ -47,7 +47,7 @@ export function InviteLinks({ children }: { children: ReactNode }) {
 /** The result together with what it was sent for, so a refusal can clear once the field or the seat moves on. A failed request knows neither, so `login` is null and its error stays. */
 type Sent<S> = { result: S; login: string | null; version: string | null };
 
-/** `typed`: the invite field holds a typed login, which a failure keeps; New link and Invite again hold nothing typed. */
+/** `typed`: el campo de invitación contiene un login escrito, que un fallo conserva; New link e Invite again no contienen nada escrito. */
 function useInvite({ onInvited, typed }: { onInvited?: () => void; typed: boolean }) {
   const { show } = use(FreshLinks);
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
@@ -81,7 +81,7 @@ function StaleNotice({ message }: { message: string }) {
   );
 }
 
-/** A failed row action, tinted like the stale notice, across the row's full width under its buttons. */
+/** Una acción de fila fallida, teñida como el aviso de obsoleto, a todo el ancho de la fila debajo de sus botones. */
 function RowError({ message }: { message: string }) {
   return (
     <p role="alert" className="col-span-full basis-full text-pretty rounded-lg bg-destructive/8 px-3 py-1.5 text-destructive-foreground text-xs">

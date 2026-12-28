@@ -20,7 +20,7 @@ const NOTICES: Record<LinkOutcome, (label: string) => string> = {
   exchange_failed: (label) => `${label} did not confirm your account. Try again.`,
 };
 
-/** The owner is the one who connects a source, so they are told where to finish it rather than to ask themselves. */
+/** El dueño es quien conecta una fuente, así que se le dice dónde terminarla en vez de decirle que se lo pregunte a sí mismo. */
 export const noticeOf = (outcome: LinkOutcome, provider: ConnectedSource, owner = false): string =>
   outcome === "not_connected" && owner ? `${LABELS[provider]} is not connected yet. Finish it on its setup page, then link your account.` : NOTICES[outcome](LABELS[provider]);
 

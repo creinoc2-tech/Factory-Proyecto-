@@ -52,8 +52,8 @@ import { attempts, events, jobs, members, merges, turns } from "./schema";
 import { parseStream, turnStream } from "./streams";
 
 /**
- * A table kept from the log, in the same transaction as each append. It applies facts only:
- * whether a move was allowed (decideStage) is the caller's decision before it appends.
+ * Una tabla mantenida desde el log, en la misma transacción que cada append. Solo aplica hechos:
+ * si un movimiento estaba permitido (decideStage) es decisión de quien llama antes de añadirlo.
  */
 export interface Projection {
   table: string;
@@ -431,10 +431,10 @@ export async function project(tx: Tx, event: LogEvent, projections = PROJECTIONS
   for (const projection of projections) await projection.apply(tx, event);
 }
 
-/** Empties the projections and replays the whole log into them, in seq order. Returns how many events it replayed. */
+/** Vacía las proyecciones y vuelve a reproducir todo el log en ellas, en orden de seq. Devuelve cuántos eventos reprodujo. */
 export function rebuild(db: Db, projections = PROJECTIONS): Promise<number> {
   return db.transaction(async (tx) => {
-    // Share mode blocks appends, so no event lands between the truncate and the end of the replay.
+    // El modo Share bloquea los appends, así ningún evento cae entre el truncate y el final de la reproducción.
     await tx.execute(sql`lock table ${events} in share mode`);
     if (projections.length) await tx.execute(sql.raw(`truncate ${projections.map((p) => `"${p.table}"`).join(", ")}`));
     return replay(tx, projections);

@@ -8,7 +8,7 @@ const READY_TIMEOUT_MS = 60_000;
 /** Starting the server: a docker run, then until it accepts connections. */
 const START_BUDGET_MS = 120_000;
 
-/** Only an explicit SKIP_DB_TESTS=1 skips Postgres tests; a missing database otherwise fails them. */
+/** Solo un SKIP_DB_TESTS=1 explícito omite las pruebas de Postgres; si falta la base de datos, las pruebas fallan. */
 export const SKIP_DB_TESTS = process.env.SKIP_DB_TESTS === "1";
 /**
  * A Postgres suite. Its first hook waits for the shared server under START_BUDGET_MS, so starting the container is never
@@ -40,7 +40,7 @@ export function postgresServer(): Promise<string> {
 
 async function startContainer(): Promise<string> {
   const password = randomUUID();
-  // Docker picks a free host port, so parallel test processes never race for one.
+  // Docker elige un puerto libre del host, así que procesos de prueba en paralelo nunca compiten por uno.
   const id = runTestContainer(["-e", `POSTGRES_PASSWORD=${password}`, "-p", "127.0.0.1::5432", IMAGE], UNAVAILABLE);
   const url = `postgres://postgres:${password}@127.0.0.1:${publishedPort(id, "5432/tcp")}/postgres`;
   await untilReady(url);
@@ -69,7 +69,7 @@ export interface TestDatabase {
   drop(): Promise<void>;
 }
 
-/** A new, empty database on the test server, prepared by `setup` (for example, migrations). */
+/** Una base de datos nueva y vacía en el servidor de pruebas, preparada por `setup` (por ejemplo, migraciones). */
 export async function freshDatabase({ setup }: { setup?: (url: string) => Promise<void> } = {}): Promise<TestDatabase> {
   const adminUrl = await postgresServer();
   const name = `sf_test_${randomUUID().replaceAll("-", "")}`;

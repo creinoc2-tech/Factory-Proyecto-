@@ -30,7 +30,7 @@ export function deviceName(userAgent: string): string {
   return system ? `${browser} on ${system}` : browser;
 }
 
-/** `first`: no passkey yet, so adding one is the step Setup sent the owner here for, and the button is the primary one, as there. */
+/** `first`: aún no hay passkey, así que añadir una es el paso al que Setup envió aquí al dueño y el botón es el primario, como allí. */
 export function AddPasskeyForm({ first = false }: { first?: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);

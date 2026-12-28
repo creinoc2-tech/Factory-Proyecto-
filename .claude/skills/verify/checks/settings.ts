@@ -24,7 +24,7 @@ async function signIn(who: string, out: string, invite: string): Promise<{ ok: b
 async function save(owner: Dashboard, values: { harness?: string; model?: string; maxRunning?: string; rate?: string; noBrowserLimits?: boolean }): Promise<string> {
   const { page } = owner;
   await page.goto("/settings");
-  // The rate is a text field with no browser limit, so only the cap's needs lifting.
+  // La tarifa es un campo de texto sin límite del navegador, así que solo hay que levantar el límite del tope.
   if (values.noBrowserLimits) await page.getByRole("spinbutton", { name: "Max running jobs" }).evaluate((input) => input.removeAttribute("min"));
   const form = page.getByRole("form", { name: "Settings" });
   if (values.harness !== undefined) await form.getByRole("combobox", { name: "Default harness" }).selectOption(values.harness);

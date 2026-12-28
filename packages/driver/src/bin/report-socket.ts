@@ -4,7 +4,7 @@ import { REPORT_REQUEST_MAX_BYTES, ReportRequest, type ReportReply } from "../pr
 import { TURN_LIMITS } from "./limits";
 
 export interface ReportServer {
-  /** Stops listening and drops every connection still open, answered or not. */
+  /** Deja de escuchar y cierra toda conexión que siga abierta, respondida o no. */
   close(): Promise<void>;
 }
 
@@ -12,7 +12,7 @@ type ReportLimits = { readMs: number; maxBytes: number; maxConnections: number }
 
 const LIMITS: ReportLimits = { readMs: 5_000, maxBytes: REPORT_REQUEST_MAX_BYTES, maxConnections: TURN_LIMITS.reportConnections };
 
-/** The path is relative to the process's cwd: sun_path holds 104 to 108 bytes, less than a long turn directory. */
+/** La ruta es relativa al cwd del proceso: sun_path admite 104 a 108 bytes, menos que un directorio de turno largo. */
 export function serveReports(path: string, onRequest: (request: ReportRequest, reply: (r: ReportReply) => void) => void, limits = LIMITS): Promise<ReportServer> {
   const open = new Set<Socket>();
   const server = createServer((socket) => {

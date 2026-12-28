@@ -26,7 +26,7 @@ export type CrashHook = (point: CrashPoint, batch?: IngestBatch) => void | Promi
 
 export const noCrash: CrashHook = () => {};
 
-/** A Render retry reaches these points again with the same arguments, so a self-kill there would kill every retry too. */
+/** Un reintento de Render vuelve a alcanzar estos puntos con los mismos argumentos, así que un auto-kill ahí mataría también a cada reintento. */
 const REACHED_AGAIN_BY_A_RETRY = ["after-prepare", "after-setup-launch", "after-setup", "after-refresh-fetch", "after-input", "ingest-before-commit", "ingest-after-commit", "after-finished-ingested", "after-pr-start"] as const;
 type ReachedOnce = Exclude<CrashPoint, (typeof REACHED_AGAIN_BY_A_RETRY)[number]>;
 
@@ -43,7 +43,7 @@ export function parseSelfKill(spec: string): SelfKill {
   throw new Error(`crashAt ${JSON.stringify(spec)} must be ingest-after-commit@seq<N> or one of ${CRASH_POINTS.filter(isReachedOnce).join(", ")}`);
 }
 
-/** The batch that holds seq N commits once, so only the run that committed it dies there. */
+/** El lote que contiene el seq N se confirma una vez, así que solo muere allí el run que lo confirmó. */
 export function selfKillAt(kill: SelfKill): CrashHook {
   return (at, batch) => {
     if (at !== kill.point) return;

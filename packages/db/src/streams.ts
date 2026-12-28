@@ -4,11 +4,11 @@ import { z } from "zod";
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$/;
 
-/** A source's id for one webhook delivery or event, such as GitHub's X-GitHub-Delivery. */
+/** El id de una fuente para una entrega de webhook o evento, como el X-GitHub-Delivery de GitHub. */
 export const DeliveryId = z.string().regex(ID, "expected a delivery id").brand<"DeliveryId">();
 export type DeliveryId = z.infer<typeof DeliveryId>;
 
-/** What a stream is about. Its versions order its events, and fence who may write next. */
+/** De qué trata un stream. Sus versiones ordenan sus eventos y delimitan quién puede escribir después. */
 export type StreamKey =
   | { kind: "job"; job: JobId }
   | { kind: "attempt"; job: JobId; attempt: AttemptNumber }
@@ -98,5 +98,5 @@ export function parseStream(stream: string): StreamKey {
   throw new InvalidStream(stream);
 }
 
-/** The job a stream's events group under, when its key names one. */
+/** El trabajo al que se agrupan los eventos de un stream, cuando su clave nombra uno. */
 export const jobOfStream = (key: StreamKey): JobId | null => (key.kind === "job" || key.kind === "attempt" || key.kind === "command" ? key.job : null);

@@ -168,7 +168,7 @@ export async function markBaseSnapshotFailed(db: Queryable, lease: BuildLease, e
   await writeLeased(db, lease, { status: "failed", error: error.slice(0, ERROR_MAX), finishedAt: sql`now()` });
 }
 
-/** False when the row was no longer ready, for example because another run retired it first. */
+/** Falso cuando la fila ya no estaba lista, por ejemplo porque otra ejecución la retiró primero. */
 export async function retireBaseSnapshot(db: Queryable, id: BaseSnapshotBuildId): Promise<boolean> {
   const rows = await db
     .update(baseSnapshots)

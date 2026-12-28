@@ -17,7 +17,7 @@ export async function dispatchTurn(db: Db, tasks: TaskStarter, turn: TurnId, { g
       await db.transaction((tx) => append(tx, attemptStream(job, attempt), [fact]));
       return { runId };
     } catch (error) {
-      // The run it just started may record its first fact at the same version.
+      // El run que acaba de arrancar puede registrar su primer hecho en la misma versión.
       if (!(error instanceof VersionConflict) || tries >= 3) throw error;
     }
   }

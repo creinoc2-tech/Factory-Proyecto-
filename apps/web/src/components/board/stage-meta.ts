@@ -15,8 +15,9 @@ export const STAGE_META: Record<Stage, { label: string; dot: string; icon: Lucid
 };
 
 /**
- * The Failed group's and column's icon tone. A person's stop is no error, so one that holds only stopped jobs, every
- * one of them shown, drops the red. `stopped` has one flag per job shown; `total` counts the group's jobs.
+ * El tono del icono del grupo y de la columna Failed. La detención de una persona no es un error, así que uno que
+ * solo contiene trabajos detenidos, todos mostrados, quita el rojo. `stopped` tiene una marca por trabajo mostrado;
+ * `total` cuenta los trabajos del grupo.
  */
 export function failedToneOf(stopped: readonly boolean[], total: number = stopped.length): string {
   return stopped.length > 0 && stopped.length === total && stopped.every(Boolean) ? "text-muted-foreground" : STAGE_META.failed.tone;

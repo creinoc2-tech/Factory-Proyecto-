@@ -32,7 +32,7 @@ services:
         sync: false
       - key: RENDER_API_KEY
         sync: false
-      - key: ANTHROPIC_API_KEY
+      - key: DEEPSEEK_API_KEY
         sync: false
       - fromGroup: factory-shared
 

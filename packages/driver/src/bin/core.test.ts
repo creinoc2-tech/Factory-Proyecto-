@@ -81,7 +81,7 @@ function replay(name: string) {
   return { h, live: live.flatMap((l) => (l.kind === "event" ? [l.event] : [])), sent };
 }
 
-/** Independent of where a 1 s flush fell. */
+/** Independiente de dónde cayó un volcado de 1 s. */
 const merged = (events: AgentEvent[]) =>
   events.reduce<AgentEvent[]>((acc, e) => {
     const prev = acc.at(-1);

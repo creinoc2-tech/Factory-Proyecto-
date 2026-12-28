@@ -148,7 +148,7 @@ function sources(r: HealthReadings): SectionHealth {
 }
 
 function connections(r: HealthReadings): SectionHealth {
-  return sectionOf([r.connections.length === 0 && !r.serverKey ? error("No harness is connected and Claude has no server key, so no job can run.") : null]);
+  return sectionOf([r.connections.length === 0 && !r.serverKey ? error("No harness is connected and DeepSeek has no server key, so no job can run.") : null]);
 }
 
 const GROUP: Record<Exclude<SweepGroup["state"], "counted">, Finding> = {

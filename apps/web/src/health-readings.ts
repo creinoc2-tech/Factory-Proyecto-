@@ -57,7 +57,7 @@ export async function healthReadings(now: Date, { askGitHub }: { askGitHub: bool
     sources: [...delivered, ...quiet],
     hook,
     connections: connections.map((c) => ({ provider: c.provider, method: c.method, updatedAt: c.updatedAt, login: isLoginProviderId(c.provider) ? (loginOf.get(c.provider) ?? null) : null })),
-    serverKey: Boolean(process.env.ANTHROPIC_API_KEY),
+    serverKey: Boolean(process.env.DEEPSEEK_API_KEY),
     tick: beats.tick,
     sweep: beats.sweep,
     base: baseSnapshotPhase(base?.state ?? null),

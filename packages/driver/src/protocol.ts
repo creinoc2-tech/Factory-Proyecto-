@@ -8,7 +8,7 @@ export const FACTORY_ROOT = "/opt/factory";
 export const FOLLOW_SEGMENT_MS = 10 * 60_000;
 export const START_WAIT_MS = 10_000;
 
-/** Exit codes of `follow`, clear of the shell's 1, 2, 126, 127 and 137. */
+/** Códigos de salida de `follow`, lejos del 1, 2, 126, 127 y 137 del shell. */
 export const FOLLOW_EXIT = { finished: 0, paused: 64, lost: 65, notStarted: 66, protocolMismatch: 67 } as const;
 export type FollowExit = keyof typeof FOLLOW_EXIT;
 
@@ -163,7 +163,7 @@ export const Owner = z.strictObject({
 });
 export type Owner = z.infer<typeof Owner>;
 
-/** Tool commands start their own groups, so reap also sweeps the agent user's processes. */
+/** Los comandos de herramientas crean sus propios grupos, así que reap también barre los procesos del usuario del agente. */
 export const AgentPid = z.strictObject({ pgid: z.number().int().positive(), uid: z.number().int().positive().nullable() });
 export type AgentPid = z.infer<typeof AgentPid>;
 

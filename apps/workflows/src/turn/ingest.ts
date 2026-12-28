@@ -90,7 +90,7 @@ export class TurnIngester {
     else this.timer ??= setTimeout(() => this.kick(), this.deps.batchMs);
   }
 
-  /** A protocol stop still commits the lines before the bad one; only a failed commit ends committing. */
+  /** Una parada de protocolo aún confirma las líneas anteriores a la mala; solo un commit fallido termina la confirmación. */
   private get commitFailed(): boolean {
     return this.stopped?.kind === "failed";
   }

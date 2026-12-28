@@ -12,7 +12,7 @@ export type CheckSource = (typeof CHECK_SOURCES)[number];
 
 export const OUTPUT_TAIL_LINES = 40;
 export const OUTPUT_TAIL_CHARS = 4000;
-/** The most output a check keeps in memory before the tail is cut. */
+/** Lo máximo de salida que un check guarda en memoria antes de recortar la cola. */
 export const OUTPUT_KEEP_CHARS = 64_000;
 export const MAX_EVIDENCE_CHECKS = 20;
 export const CHECK_TIMEOUT_MS = 20 * 60_000;
@@ -23,23 +23,23 @@ export const shortSha = (sha: string) => sha.slice(0, 7);
 export const evidenceCheckSchema = z.object({
   name: z.enum(EVIDENCE_CHECKS),
   command: z.string().max(2000),
-  /** Null when the command was killed, timed out or never started. */
+  /** Null cuando el comando fue matado, se agotó el tiempo o nunca arrancó. */
   exitCode: z.number().int().nullable(),
   startedAt: z.string(),
   durationMs: z.number().int().nonnegative(),
-  /** The end of the combined output, redacted and capped at OUTPUT_TAIL_CHARS. */
+  /** El final de la salida combinada, redactada y recortada a OUTPUT_TAIL_CHARS. */
   outputTail: z.string().max(OUTPUT_TAIL_CHARS),
   passed: z.boolean(),
 });
 export type EvidenceCheck = z.infer<typeof evidenceCheckSchema>;
 
-/** What an evidence event carries besides the event's own id, session and time. */
+/** Lo que lleva un evento de evidencia además del id, la sesión y la hora del evento. */
 export const evidenceShape = {
   jobKey: z.string().min(1),
   attempt: z.number().int().positive(),
   repo: RepoFullName,
   sha: z.string().regex(SHA),
-  /** False when the tree had uncommitted changes or HEAD moved while the checks ran: then it proves nothing about sha. */
+  /** Falso cuando el árbol tenía cambios sin commitear o el HEAD se movió mientras corrían los checks: entonces no prueba nada sobre sha. */
   clean: z.boolean(),
   producer: z.enum(PRODUCERS),
   source: z.enum(CHECK_SOURCES),
@@ -54,7 +54,7 @@ export type EvidencePayload = z.infer<typeof evidencePayloadSchema>;
 
 const checkSummarySchema = evidenceCheckSchema.pick({ name: true, passed: true, exitCode: true, durationMs: true });
 
-/** The job's latest evidence for its current attempt, kept on the job row for cards and the inbox. */
+/** La última evidencia del trabajo para su intento actual, guardada en la fila del trabajo para tarjetas y bandeja. */
 export const evidenceSummarySchema = z.object({
   sha: z.string(),
   attempt: z.number().int(),
@@ -83,10 +83,10 @@ export const parseSummary = (value: unknown): EvidenceSummary | null => evidence
 export type PlannedCheck = { name: EvidenceCheckName; command: string };
 export type CheckPlan = {
   source: CheckSource;
-  /** What a fresh checkout runs before the checks; the agent's own worktree has it done already. */
+  /** Lo que un checkout limpio ejecuta antes de los checks; el worktree propio del agente ya lo tiene hecho. */
   setup: string[];
   checks: PlannedCheck[];
-  /** Env var names whose values the output tails must not show. */
+  /** Nombres de variables de entorno cuyos valores las colas de salida no deben mostrar. */
   envNames: string[];
 };
 
@@ -99,8 +99,9 @@ const PACKAGE_MANAGERS = [
 const NO_LOCKFILE = { run: "npm run", install: "npm install" } as const;
 
 /**
- * The checks a repo defines: its recipe's checks when it has a recipe, else the package.json
- * scripts named like the recipe's checks, run with the package manager its lockfile names.
+ * Los checks que define un repo: los de su receta cuando tiene receta; si no, los scripts de
+ * package.json con el mismo nombre que los checks de la receta, ejecutados con el gestor de
+ * paquetes que indique su lockfile.
  */
 export function planChecks({ recipe, packageJson, files }: { recipe: Recipe | null; packageJson: string | null; files: readonly string[] }): CheckPlan {
   if (recipe) {
@@ -122,7 +123,7 @@ export function planChecks({ recipe, packageJson, files }: { recipe: Recipe | nu
 }
 
 /** Names whose values never belong in an output tail, whatever the recipe lists. */
-export const SECRET_ENV = ["CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CODEX_API_KEY", "OPENAI_API_KEY", "CURSOR_API_KEY", "XAI_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "FACTORY_INGEST_SECRET", "DATABASE_URL", "DATABASE_URL_UNPOOLED"];
+export const SECRET_ENV = ["DEEPSEEK_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CODEX_API_KEY", "OPENAI_API_KEY", "CURSOR_API_KEY", "XAI_API_KEY", "GITHUB_TOKEN", "GH_TOKEN", "FACTORY_INGEST_SECRET", "DATABASE_URL", "DATABASE_URL_UNPOOLED"];
 
 /**
  * The end of a check's output worth keeping: credentials redacted by name and by shape
@@ -134,17 +135,17 @@ export function outputTail(output: string, { envNames = [], secrets = [] }: { en
 }
 
 /**
- * Runs one command; exitCode null when it was killed or never started. Output is stdout and stderr
- * together. It throws only when the machine itself is unreachable, which is no result for the check.
+ * Ejecuta un comando; exitCode es null cuando fue matado o nunca arrancó. La salida combina stdout y
+ * stderr. Solo lanza error cuando la máquina misma no está accesible, lo que no es un resultado del check.
  */
 export type CheckRunner = (command: string, timeoutMs: number) => Promise<{ exitCode: number | null; output: string }>;
 
-/** A command as bash runs it, with stderr into stdout so the tail reads in order. */
+/** Un comando tal como lo ejecuta bash, con stderr hacia stdout para que la cola se lea en orden. */
 export const combined = (command: string) => `exec 2>&1\n${command}`;
 
 /**
- * Runs the planned checks one after another, every one even after a failure, so the evidence says
- * which pass and which fail. A setup that fails is recorded as a failed custom check before them.
+ * Ejecuta los checks planificados uno después de otro, todos aunque falle alguno, para que la evidencia
+ * diga cuáles pasan y cuáles fallan. Un setup que falla se registra como un check custom fallido antes de ellos.
  */
 export async function runChecks(
   plan: Pick<CheckPlan, "checks" | "envNames"> & { setup?: readonly string[] },
@@ -172,12 +173,12 @@ export async function runChecks(
 export const headEvidenceSchema = z.discriminatedUnion("state", [
   z.object({ state: z.literal("no_checks") }),
   z.object({ state: z.literal("missing") }),
-  /** The latest evidence is for another commit. */
+  /** La última evidencia es de otro commit. */
   z.object({ state: z.literal("stale"), sha: z.string() }),
   z.object({ state: z.literal("dirty"), sha: z.string() }),
-  /** Required checks the evidence at the head didn't run. */
+  /** Checks obligatorios que la evidencia en el head no ejecutó. */
   z.object({ state: z.literal("incomplete"), sha: z.string(), missing: z.array(z.string()) }),
-  /** Checks that ran another command than the one the repo's recorded recipe names, so they prove nothing about it. */
+  /** Checks que ejecutaron otro comando que el que nombra la receta registrada del repo, así que no prueban nada sobre ella. */
   z.object({ state: z.literal("untrusted"), sha: z.string(), mismatched: z.array(z.string()) }),
   z.object({ state: z.literal("failed"), sha: z.string(), failed: z.array(z.string()), passed: z.number().int(), total: z.number().int() }),
   z.object({ state: z.literal("verified"), sha: z.string(), passed: z.number().int(), total: z.number().int(), producer: z.enum(PRODUCERS) }),
@@ -187,10 +188,10 @@ export type HeadEvidence = z.infer<typeof headEvidenceSchema>;
 export type EvidenceRow = { sha: string; clean: boolean; producer: Producer; source: CheckSource; checks: readonly Pick<EvidenceCheck, "name" | "passed" | "command">[]; recordedAt: Date };
 
 /**
- * What the evidence for this attempt says about `headSha`. `required` is the repo's recorded recipe
- * checks, names and commands, when the factory knows its recipe; without one, the checks the
- * evidence itself found count. An agent plans its checks from its own worktree, so a check whose
- * command differs from the recorded one proves nothing.
+ * Qué dice la evidencia de este intento sobre `headSha`. `required` son los checks de la receta
+ * registrada del repo, nombres y comandos, cuando la fábrica conoce su receta; sin ella, cuentan
+ * los checks que la propia evidencia encontró. Un agente planifica sus checks desde su propio
+ * worktree, así que un check cuyo comando difiere del registrado no prueba nada.
  */
 export function headEvidence(rows: readonly EvidenceRow[], headSha: string, required: readonly PlannedCheck[] | null): HeadEvidence {
   if (required?.length === 0) return { state: "no_checks" };
@@ -213,11 +214,11 @@ export function headEvidence(rows: readonly EvidenceRow[], headSha: string, requ
   return { state: "verified", sha: headSha, passed, total: atHead.checks.length, producer: atHead.producer };
 }
 
-/** Evidence that leaves the head unproven, but that a fresh run of the checks could settle. */
+/** Evidencia que deja el head sin probar, pero que una nueva ejecución de los checks podría resolver. */
 export const unproven = (e: HeadEvidence): e is Extract<HeadEvidence, { state: "missing" | "stale" | "dirty" | "incomplete" | "untrusted" }> =>
   e.state === "missing" || e.state === "stale" || e.state === "dirty" || e.state === "incomplete" || e.state === "untrusted";
 
-/** Why an unproven head is unproven, as a clause. */
+/** Por qué un head no está probado, como una cláusula. */
 export function notVerifiedWhy(e: Extract<HeadEvidence, { state: "missing" | "stale" | "dirty" | "incomplete" | "untrusted" }>) {
   switch (e.state) {
     case "missing":
@@ -240,8 +241,8 @@ export function notVerifiedWhy(e: Extract<HeadEvidence, { state: "missing" | "st
 export type EvidenceLine = { text: string; tone: "success" | "destructive" | "warning" | "muted" };
 
 /**
- * The line a card shows apart from its stage: the latest evidence, held against the PR head when
- * the runner knows it. Null when nothing was verified and nothing is waiting on it.
+ * La línea que muestra una tarjeta aparte de su etapa: la última evidencia, contrastada con el head
+ * del PR cuando el runner lo conoce. Null cuando no se verificó nada y nada está esperando por ello.
  */
 export function evidenceLine(summary: EvidenceSummary | null, headSha: string | null, { expected }: { expected: boolean }): EvidenceLine | null {
   if (!summary) return expected ? { text: "Not verified at head", tone: "warning" } : null;

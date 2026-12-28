@@ -38,7 +38,7 @@ export async function stopGroup(pgid: number | null, graceMs: number, kill: Kill
   return signalUnlessGone(-pgid, "SIGKILL", kill) ? "killed" : "terminated";
 }
 
-/** Claude runs each Bash tool in its own process group, and a tool orphaned by the agent's exit keeps only its uid. */
+/** Claude corre cada herramienta Bash en su propio grupo de procesos, y una herramienta huérfana por la salida del agente conserva solo su uid. */
 function agentProcesses(agent: AgentPid, procs: readonly Proc[]): Proc[] {
   const members = new Set(procs.filter((p) => p.pgid === agent.pgid || p.uid === agent.uid).map((p) => p.pid));
   for (let grew = true; grew; ) {
@@ -52,7 +52,7 @@ function agentProcesses(agent: AgentPid, procs: readonly Proc[]): Proc[] {
   return procs.filter((p) => members.has(p.pid));
 }
 
-/** SIGSTOP leaves a process alive, so its pid can't be reused, and stopped it can't fork past the next listing. */
+/** SIGSTOP deja vivo al proceso, así su pid no se reutiliza, y detenido no puede bifurcar más allá del siguiente listado. */
 function freeze(agent: AgentPid, frozen: Set<number>, spareGroup: boolean, kill: Kill): Set<number> {
   for (let round = 0; round < 10; round++) {
     const fresh = agentProcesses(agent, listProcesses()).filter((p) => !frozen.has(p.pid) && !(spareGroup && p.pgid === agent.pgid));

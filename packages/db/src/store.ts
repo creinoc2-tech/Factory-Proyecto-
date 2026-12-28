@@ -65,17 +65,17 @@ export class PayloadTooLarge extends Error {
 
 export interface NewEvent<S extends z.ZodType = z.ZodType> {
   type: EventSpec<string, S>;
-  /** Who wrote it, such as `workflows` or `web`. */
+  /** Quién lo escribió, como `workflows` o `web`. */
   source: string;
   payload: z.input<NoInfer<S>>;
-  /** The job a turn or delivery event groups under; job and attempt streams name theirs. */
+  /** El trabajo al que se agrupa un evento de turno o entrega; los streams de job y attempt nombran el suyo. */
   job?: JobId;
-  /** A second append with the same key inserts nothing and returns the first event. */
+  /** Un segundo append con la misma clave no inserta nada y devuelve el primer evento. */
   idempotencyKey?: string;
 }
 
 export interface AppendOptions {
-  /** The stream's version the caller read; the append fails with VersionConflict if anyone wrote since. */
+  /** La versión del stream que leyó quien llama; el append falla con VersionConflict si alguien escribió desde entonces. */
   expectedVersion?: number | undefined;
 }
 
@@ -88,7 +88,7 @@ export class VersionConflict extends Error {
 
 export type Appended = LogEvent & { inserted: boolean };
 
-// A raw insert returns driver values; decode them as a select through EVENT_COLUMNS would.
+// Un insert crudo devuelve valores del driver; decodifícalos como haría un select con EVENT_COLUMNS.
 type Row = Omit<LogEvent, "seq" | "createdAt"> & { seq: string; createdAt: string };
 const decode = (row: Row): LogEvent => ({ ...row, seq: Number(row.seq), createdAt: new Date(row.createdAt) });
 
@@ -132,11 +132,11 @@ export const OWNERS: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
- * Appends events to one stream in order, each at the stream's next version, and applies the
- * projections in the same transaction. With expectedVersion, the first event must land right after
- * that version. Two appends racing for the same version both see it free; the unique
- * (stream, stream_version) index makes the second wait for the first and then fail, so exactly
- * one commits.
+ * Añade eventos a un stream en orden, cada uno en la siguiente versión del stream, y aplica las
+ * proyecciones en la misma transacción. Con expectedVersion, el primer evento debe caer justo
+ * después de esa versión. Dos appends que compiten por la misma versión la ven libre; el índice
+ * único (stream, stream_version) hace que el segundo espere al primero y luego falle, así que
+ * exactamente uno hace commit.
  */
 export async function append(tx: Tx, stream: string, batch: readonly NewEvent[], opts: AppendOptions = {}): Promise<Appended[]> {
   const kind = parseStream(stream).kind;
@@ -164,8 +164,8 @@ export async function insertEvents(tx: Tx, stream: string, batch: readonly NewEv
     const statement = insert(stream, streamJob ?? event.job ?? null, event, payload, expected);
     let rows: Row[];
     try {
-      // A keyed insert racing a concurrent writer of the same key can lose on the version index instead of the key.
-      // The savepoint keeps the transaction usable, so the key lookup below can return the winner's row.
+      // Un insert con clave que compite con otro escritor concurrente de la misma clave puede perder en el índice de versión en vez de en la clave.
+      // El savepoint mantiene usable la transacción, así la búsqueda por clave de abajo puede devolver la fila del ganador.
       ({ rows } = event.idempotencyKey ? await tx.transaction((sp) => sp.execute<Row>(statement)) : await tx.execute<Row>(statement));
     } catch (error) {
       if (!isUniqueViolation(error, "events_stream_version")) throw error;

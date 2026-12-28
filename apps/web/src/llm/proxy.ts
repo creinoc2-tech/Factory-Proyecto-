@@ -330,7 +330,7 @@ async function forward(request: Request, deps: LlmProxyDeps, call: Call, body: U
   } catch (error) {
     settle(ended ?? "upstream_error", NOTHING_METERED, null);
     deps.log("llm upstream failed", { call: call.id, turn: call.turn, end: ended ?? "upstream_error", error: String(error) });
-    return ended === "timeout" ? anthropicError(504, "timeout_error", "Anthropic did not answer in time") : anthropicError(502, "api_error", "Anthropic could not be reached");
+    return ended === "timeout" ? anthropicError(504, "timeout_error", "The model provider did not answer in time") : anthropicError(502, "api_error", "The model provider could not be reached");
   } finally {
     clearTimeout(headersTimer);
     slot.releaseBody();
@@ -345,7 +345,7 @@ async function forward(request: Request, deps: LlmProxyDeps, call: Call, body: U
   if (!(upstream.headers.get("content-type") ?? "").includes("text/event-stream")) {
     const bytes = await readCapped(upstream.body, deps.limits.maxBodyBytes.messages).catch(() => null);
     settle(bytes ? "complete" : (ended ?? "upstream_error"), bytes ? meteredMessage(new TextDecoder().decode(bytes)) : NOTHING_METERED, upstream.status);
-    return bytes ? new Response(bytes, { status: upstream.status, headers }) : anthropicError(502, "api_error", "the Anthropic response was cut off or too large");
+    return bytes ? new Response(bytes, { status: upstream.status, headers }) : anthropicError(502, "api_error", "the model provider response was cut off or too large");
   }
   const meter = new StreamMeter();
   return new Response(meteredBody(upstream.body, meter, abort.signal, deps.limits.idleTimeoutMs, stop, () => ended, (end) => settle(end, meter.metered, upstream.status)), { status: upstream.status, headers });
@@ -385,7 +385,7 @@ function meteredBody(
             clearTimeout(idle);
             const cut = endedBy();
             settle(cut ?? "complete");
-            if (cut) controller.error(new Error(`the call to Anthropic ended early: ${cut}`));
+            if (cut) controller.error(new Error(`the call to the model provider ended early: ${cut}`));
             else controller.close();
             return;
           }

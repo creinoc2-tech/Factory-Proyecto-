@@ -58,8 +58,9 @@ const duplicateDetail = (duplicates: number, url: string) =>
 const unreachedDetail = (error: unknown) => `Linear could not be reached (${error instanceof Error ? error.message : String(error)})`;
 
 /**
- * Settles the saved key as connected or failed. An outage throws so Render retries the run, except on its last attempt,
- * which records the failure: a check nobody will retry must not read as Checking for good.
+ * Deja la clave guardada como conectada o fallida. Una caída lanza para que Render reintente la ejecución, salvo en su
+ * último intento, que registra el fallo: una comprobación que nadie va a reintentar no debe quedarse diciendo Checking para
+ * siempre.
  */
 export async function connectLinear(deps: ConnectLinearDeps, input: ConnectLinearInput, attempt: TaskAttempt): Promise<ConnectLinearResult> {
   const savedAt = new Date(input.savedAt);

@@ -42,7 +42,7 @@ export const sessionReady = defineEvent(
 
 export const promptSent = defineEvent("turn", "prompt.sent", 1, z.strictObject({ input_id: id, source: z.enum(["turn", "steer"]), text: z.string().max(TEXT_MAX) }));
 
-/** Parts concatenate by message_id in part order. */
+/** Las partes se concatenan por message_id en orden de parte. */
 export const agentMessage = defineEvent(
   "turn",
   "agent.message",
@@ -87,7 +87,7 @@ export const stageReported = defineEvent("turn", "stage.reported", 1, StageRepor
 
 export const prRequested = defineEvent("turn", "pr.requested", 1, PrRequest);
 
-/** The session's cumulative cost, written only when it changed. */
+/** El costo acumulado de la sesión, escrito solo cuando cambió. */
 export const agentUsage = defineEvent(
   "turn",
   "agent.usage",
@@ -119,7 +119,7 @@ export const driverFinished = defineEvent(
 export const driverTokens = ({ input, output, cache_read, cache_write }: z.infer<typeof driverFinished.payload>["tokens"]): TurnTokens | null =>
   reportedTokens({ input, output, cacheRead: cache_read, cacheWrite: cache_write });
 
-/** Keeps seq dense. */
+/** Mantiene seq denso. */
 export const lineRejected = defineEvent(
   "turn",
   "line.rejected",

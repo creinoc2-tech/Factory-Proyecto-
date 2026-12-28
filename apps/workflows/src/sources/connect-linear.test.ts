@@ -11,7 +11,7 @@ import { linearConnection } from "./links";
 
 const PUBLIC_URL = "https://factory-web.onrender.com";
 const OWNER = actorOf("owner1");
-/** An attempt Render would retry after, so an outage throws instead of failing the connection. */
+/** Un intento tras el que Render reintentaría, así que una caída lanza una excepción en vez de marcar la conexión como fallida. */
 const RETRIED = { runId: "run-1", last: false };
 const repo = RepoFullName.parse("acme/web");
 

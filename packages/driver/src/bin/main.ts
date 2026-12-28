@@ -155,7 +155,7 @@ function screenshots(paths: TurnPaths, turn: TurnId, names: readonly string[]) {
   renameSync(draft, paths.screenshots);
 }
 
-/** Test and local-sandbox overrides; production sets none. */
+/** Ajustes para pruebas y el sandbox local; producción no define ninguno. */
 function harnessProfile(input: TurnInput): HarnessProfile {
   const command = process.env.FACTORY_AGENT_COMMAND;
   const user = process.env.FACTORY_AGENT_USER;

@@ -15,7 +15,7 @@ export const RETIRED_CAUSES = ["watchdog", "reclaim"] as const;
 export const StoredCause = z.enum([...CAUSES, ...RETIRED_CAUSES]);
 export type StoredCause = z.infer<typeof StoredCause>;
 
-/** A factory move's id carries its cause as a prefix, so causeOf reads it back from the id alone. */
+/** El id de un movimiento de la fábrica lleva su causa como prefijo, para que causeOf la lea solo desde el id. */
 export const factoryEventId = (cause: FactoryCause, ...parts: (string | number)[]) => [cause, ...parts].join(":");
 
 /** One stop or close per attempt, whichever producer moves first: the turn that ended cancelled or the reactor's job_settled. */
@@ -73,8 +73,8 @@ export type StageRow = { key: string; stage: Stage; stageAt: Date | null; attemp
 export type StageMove = { stage: Stage; at: Date; eventId: string; branch?: string };
 
 /**
- * What to do with a stage move for a claimed job. A skip is ordering or a duplicate. A refusal is
- * a move the table forbids: the job keeps its stage, and the caller records why.
+ * Qué hacer con un movimiento de etapa para un trabajo reclamado. Un skip es orden o duplicado. Un rechazo es
+ * un movimiento que la tabla prohíbe: el trabajo conserva su etapa y quien llama registra el motivo.
  */
 export type StageVerdict =
   | { outcome: "apply"; cause: Cause }

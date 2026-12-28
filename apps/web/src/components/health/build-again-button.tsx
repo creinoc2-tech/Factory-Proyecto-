@@ -3,7 +3,7 @@
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui/button";
 
-/** While the start is on its way the button says so and takes no second press, so one click sends one start. */
+/** Mientras el inicio va en camino el botón lo indica y no admite una segunda pulsación, así un clic envía un solo inicio. */
 export function BuildAgainButton() {
   const { pending } = useFormStatus();
   return (

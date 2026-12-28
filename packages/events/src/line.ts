@@ -3,7 +3,7 @@ import { SUMMARY_MAX, clip } from "./limits";
 import { type AgentEvent, lineSpecFor } from "./registry";
 
 export const LINE_VERSION = 1;
-/** Below the store's 256 KiB payload cap, so any line the driver writes can be stored. */
+/** Debajo del límite de payload de 256 KiB del almacén, así que cualquier línea que escriba el driver se puede guardar. */
 export const MAX_LINE_BYTES = 200_000;
 
 export type ParsedLine =
@@ -12,7 +12,7 @@ export type ParsedLine =
 
 export type LineProtocolErrorCode = "non_ascii" | "oversize" | "bad_json" | "bad_envelope" | "version" | "bad_event";
 
-/** A line whose envelope can't be trusted, so neither can the numbering after it. */
+/** Una línea cuyo sobre no se puede confiar, así que tampoco la numeración que sigue. */
 export class LineProtocolError extends Error {
   override readonly name = "LineProtocolError";
   constructor(
@@ -26,7 +26,7 @@ export class LineProtocolError extends Error {
 const NOT_PRINTABLE_ASCII = /[^\x20-\x7e]/g;
 const escape = (c: string) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`;
 
-/** Escaped to printable ASCII, so its length is its byte count. */
+/** Escapada a ASCII imprimible, así su longitud es su número de bytes. */
 export function encodeLine(seq: number, at: Date, event: AgentEvent): string {
   const spec = lineSpecFor(event.type);
   if (!spec) throw new LineProtocolError("bad_event", `${event.type} is not a line event`);
@@ -55,7 +55,7 @@ const Envelope = z.strictObject({
   p: z.custom<Record<string, unknown>>((p) => typeof p === "object" && p !== null && !Array.isArray(p), "expected an object"),
 });
 
-/** An unknown type or payload is rejected, not thrown, so the ingester keeps the numbering dense. */
+/** Un tipo o payload desconocido se rechaza, no se lanza, así el ingestor mantiene la numeración densa. */
 export function parseLine(raw: string): ParsedLine {
   if (raw.length > MAX_LINE_BYTES) throw new LineProtocolError("oversize", `line is ${raw.length} bytes`);
   const bad = raw.search(NOT_PRINTABLE_ASCII);

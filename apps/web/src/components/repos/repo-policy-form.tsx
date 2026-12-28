@@ -18,7 +18,7 @@ import { type RepoPolicyState, saveRepoPolicy } from "../../app/(dashboard)/repo
 const STATUS: Partial<Record<RepoPolicyState["kind"], string>> = { saved: "Saved.", unchanged: "Nothing changed." };
 const STALE = "Not saved: this policy changed in another tab. Reload to see it, then make your change again.";
 
-/** `basedOn` is the policy revision the save was sent from, null for a request that never reached the factory. */
+/** `basedOn` es la revisión de política desde la que se envió el guardado, null para una petición que nunca llegó a la fábrica. */
 type Sent = { result: RepoPolicyState; basedOn: number | null };
 
 const AUTONOMY_HINT: Record<Autonomy, string> = {
@@ -39,17 +39,19 @@ const shownValues = (form: HTMLFormElement): string => {
 const savedValues = (policy: RepoPolicy): string => JSON.stringify([policy.autonomy, String(policy.maxRunning ?? ""), policy.defaultHarness ?? "", policy.defaultModel ?? "", policy.requireBugbot]);
 
 /**
- * The fields are read-only while a save runs, so the policy the save returns never wipes an edit made meanwhile.
+ * Los campos son de solo lectura mientras corre un guardado, así que la política que devuelve el guardado nunca borra una
+ * edición hecha mientras tanto.
  *
- * `connected` names the harnesses with a credential: a default on any other would fail every job from an issue. The form
- * follows General's save pattern: it says when it has unsaved changes, asks before they are left, and its Save turns
- * primary only then. A refusal shows once, under the field it is about.
+ * `connected` nombra los harnesses con credencial: un valor por defecto en cualquier otro haría fallar cada trabajo de un
+ * issue. El formulario sigue el patrón de guardado de General: avisa cuando tiene cambios sin guardar, pregunta antes de
+ * dejarlos y su botón Save pasa a primario solo entonces. Un rechazo se muestra una vez, bajo el campo del que trata.
  *
- * `revision` is the policy revision the page loaded. The form keeps the revision together with the values it shows. A
- * newer one from a refresh (a secret save, a recipe read) is taken while there are no unsaved edits, or when the fields
- * already show the newer policy; the form's own save adopts the policy and revision the save returns. Either way the
- * fields start over from them. A save sends the kept revision, so a tab that missed a change made in another tab is
- * refused instead of undoing it. Reload shows the policy as it now is, in place of the refused edits.
+ * `revision` es la revisión de política que cargó la página. El formulario conserva la revisión junto a los valores que
+ * muestra. Una más nueva de un refresco (un guardado de secreto, una lectura de receta) se toma mientras no haya ediciones
+ * sin guardar, o cuando los campos ya muestran la política más nueva; el propio guardado del formulario adopta la política
+ * y la revisión que devuelve el guardado. En cualquier caso los campos vuelven a empezar desde ellas. Un guardado envía la
+ * revisión conservada, así que una pestaña que se perdió un cambio hecho en otra pestaña recibe un rechazo en vez de
+ * deshacerlo. Reload muestra la política tal como está ahora, en lugar de las ediciones rechazadas.
  */
 export function RepoPolicyForm({
   repo,
@@ -62,14 +64,14 @@ export function RepoPolicyForm({
   policy: RepoPolicy;
   revision: number;
   connected: readonly HarnessId[];
-  /** The server action; a test passes a fake. */
+  /** La server action; una prueba pasa una falsa. */
   save?: typeof saveRepoPolicy;
 }) {
   const id = useId();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
-  /** What the fields were filled from. `fresh` counts fillings, and keys the fields so each one starts from `policy`. */
+  /** De qué se rellenaron los campos. `fresh` cuenta los rellenos y sirve de clave para los campos, así cada uno empieza desde `policy`. */
   const [loaded, setLoaded] = useState({ policy, revision, fresh: 0 });
   const [autonomy, setAutonomy] = useState<Autonomy>(policy.autonomy);
   const [harness, setHarness] = useState<HarnessId | "">(policy.defaultHarness ?? "");
@@ -84,7 +86,7 @@ export function RepoPolicyForm({
     async (previous: Sent, data: FormData): Promise<Sent> => {
       const result = await save(previous.result, data);
       setRequestId(crypto.randomUUID());
-      // The save says what it wrote and at which revision, so the fields start over from exactly that.
+      // El guardado dice qué escribió y en qué revisión, así que los campos vuelven a empezar exactamente desde eso.
       if (result.kind === "saved" || result.kind === "unchanged") fill(result.policy, result.revision);
       return { result, basedOn: Number(data.get("revision")) };
     },
@@ -93,10 +95,10 @@ export function RepoPolicyForm({
   );
   const saved = savedValues(loaded.policy);
   const dirty = shown !== saved;
-  // A refresh loses nothing when the fields have no unsaved edits, or already show exactly the newer policy, so the form
-  // takes that policy and its revision and is clean again.
+  // Un refresco no pierde nada cuando los campos no tienen ediciones sin guardar, o cuando ya muestran exactamente la política
+  // más nueva, así que el formulario toma esa política y su revisión y queda limpio de nuevo.
   if (revision > loaded.revision && !pending && (!dirty || shown === savedValues(policy))) fill(policy, revision);
-  // A stale refusal is about the filling it was sent from; once the fields start over it no longer applies.
+  // Un rechazo por stale se refiere al relleno desde el que se envió; una vez que los campos vuelven a empezar ya no aplica.
   const state: RepoPolicyState = sent.result.kind === "stale" && sent.basedOn !== loaded.revision ? { kind: "idle" } : sent.result;
   useFocusRefused(formRef, state);
   const remeasure = () => {

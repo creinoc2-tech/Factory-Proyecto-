@@ -6,8 +6,8 @@ import { requireCan } from "../../../../principal";
 import { db, tasks } from "../../../../services";
 
 /**
- * `started`: the task runs for `requestId`, under which it records how it ended; `rotate` says a secret was already
- * stored. The page stays where it is either way.
+ * `started`: la tarea corre para `requestId`, bajo el que registra cómo terminó; `rotate` indica que un secreto ya estaba
+ * guardado. La página permanece donde está en cualquiera de los dos casos.
  */
 export type WebhookState = { kind: "idle" } | { kind: "started"; rotate: boolean; requestId: string } | { kind: "error"; message: string };
 
@@ -24,7 +24,7 @@ export async function configureWebhook(_previous: WebhookState, form: FormData):
   }
 }
 
-/** How the run a press started ended, read by the press's own request id; null while it has not ended. */
+/** Cómo terminó la ejecución que inició una pulsación, leído por el id de petición de la propia pulsación; null mientras no ha terminado. */
 export async function webhookRunOf(requestId: string): Promise<WebhookRunResult | null> {
   await requireCan("change_settings");
   const id = z.uuid().safeParse(requestId);

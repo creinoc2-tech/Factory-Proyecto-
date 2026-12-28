@@ -76,7 +76,7 @@ const stderrLog: Log = (msg, fields = {}) => console.error(JSON.stringify({ leve
 export interface BuildBaseSnapshotDeps {
   sandboxes: SandboxClient;
   store: BaseSnapshotStore;
-  /** Render restores a snapshot only inside the group it was captured in, so this is where job sandboxes will run. */
+  /** Render solo restaura una instantánea dentro del grupo en el que se capturó, así que aquí es donde correrán los sandboxes de los trabajos. */
   groupId: SandboxGroupId;
   owner: string;
   provision?: Provision;

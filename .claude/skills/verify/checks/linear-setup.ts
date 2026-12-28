@@ -64,9 +64,9 @@ try {
   fake.scripted.set("Viewer", Array.from({ length: 60 }, () => down));
   await save({ apiKey: API_KEY, defaultRepo: REPO });
   for (let i = 0; i < 30 && !fake.calls.some((c) => c.operation === "Viewer"); i++) await page.waitForTimeout(500);
-  // Locally a run carries no task run id, so its first attempt counts as its last; on Render the run is retried twice first,
-  // which connect-linear.test.ts covers.
-  // The refused key above already left the state failed, so wait for this save's own reason.
+  // En local, una ejecución no lleva id de task run, así que su primer intento cuenta como el último; en Render la ejecución
+  // se reintenta dos veces antes, lo que cubre connect-linear.test.ts.
+  // La clave rechazada de arriba ya dejó el estado en failed, así que espera el motivo propio de este guardado.
   const failureLine = page.locator("[data-linear-failure]");
   let unreached = "";
   for (let i = 0; i < 60 && !unreached.includes("Linear could not be reached"); i++) {

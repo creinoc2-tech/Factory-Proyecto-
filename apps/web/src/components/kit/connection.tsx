@@ -6,9 +6,9 @@ export type ConnectionTone = "on" | "partial" | "off" | "failed";
 const DOT: Record<ConnectionTone, string> = { on: "bg-success", partial: "bg-warning", off: "bg-muted-foreground/40", failed: "bg-destructive" };
 
 /**
- * The square mark at the start of a connection: the service's initial, or a short mark of up to two letters. It is solid
- * only while connected, so the fill always means one thing, unless `dim` says otherwise. A dimmed mark keeps legible
- * letters on a muted fill rather than fading.
+ * La marca cuadrada al inicio de una conexión: la inicial del servicio, o una marca corta de hasta dos letras. Es sólida
+ * solo mientras está conectada, así que el relleno siempre significa una sola cosa, salvo que `dim` diga otra. Una marca
+ * atenuada mantiene letras legibles sobre un relleno tenue en vez de desvanecerse.
  */
 export function ConnectionMark({ label, tone, dim = tone !== "on", className }: { label: string; tone: ConnectionTone; dim?: boolean; className?: string }) {
   return (

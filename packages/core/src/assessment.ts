@@ -27,8 +27,8 @@ const legacyChecksSchema = z.object(Object.fromEntries(LEGACY_CHECKS.map((c) => 
 const legacyFieldsSchema = z.object({ checks: legacyChecksSchema, reviewFocus: z.string().min(1).max(1000).optional() });
 
 /**
- * What report_stage takes. Loose so a report in the older six-check shape (`checks`, `reviewFocus`)
- * keeps those fields and still validates; parseAssessment maps it to the current shape.
+ * Lo que recibe report_stage. Es permisivo para que un reporte con la forma vieja de seis checks
+ * (`checks`, `reviewFocus`) conserve esos campos y siga validando; parseAssessment lo pasa a la forma actual.
  */
 export const assessmentInputSchema = z
   .looseObject({
@@ -62,14 +62,14 @@ function fromLegacy(a: AssessmentInput, { checks, reviewFocus }: z.infer<typeof 
   return { confidence: { confident: false, reason: reviewFocus ?? "It recommended handing over." } };
 }
 
-/** A validated report in either shape, in the current one. */
+/** Un reporte validado en cualquiera de las dos formas, en la forma actual. */
 export function normalizeAssessment(a: AssessmentInput): MergeAssessment {
   const base = { recommendation: a.recommendation, interpretation: a.interpretation, assumptions: a.assumptions };
   if (a.confidence) return { ...base, confidence: a.confidence, ...(a.notes && { notes: a.notes }) };
   return { ...base, ...fromLegacy(a, legacyFieldsSchema.parse(a)) };
 }
 
-/** A stored assessment, from before or after the six checks were dropped, or null when it isn't one. */
+/** Una evaluación guardada, de antes o después de quitar los seis checks, o null cuando no lo es. */
 export function parseAssessment(value: unknown): MergeAssessment | null {
   const parsed = assessmentInputSchema.safeParse(value);
   return parsed.success ? normalizeAssessment(parsed.data) : null;

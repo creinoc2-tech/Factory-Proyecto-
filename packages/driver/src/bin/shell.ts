@@ -26,7 +26,7 @@ export interface DriverRun {
   credsRoot: string;
   reportMcp: string;
   user: AgentUser | null;
-  /** For the reducer's fixtures. */
+  /** Para los fixtures del reductor. */
   record: boolean;
 }
 

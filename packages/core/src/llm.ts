@@ -16,21 +16,12 @@ const perMTok = (input: number, output: number, cacheRead = input / 10): NanoUsd
 
 const MILLION = 1_000_000;
 
-/** Anthropic's list prices in USD per million tokens and context windows, as of 2026-11-03 (claude-api skill). */
+/** DeepSeek's list prices in USD per million tokens and context windows (Anthropic-compatible endpoint). */
 export const ALLOWED_LLM_PRICES = {
-  "claude-fable-5-2": { contextTokens: MILLION, standard: perMTok(8, 40, 0.2) },
-  "claude-fable-5-1": { contextTokens: MILLION, standard: perMTok(10, 50, 0.25) },
-  "claude-fable-5": { contextTokens: MILLION, standard: perMTok(10, 50, 1) },
-  "claude-opus-5-5": { contextTokens: MILLION, standard: perMTok(4, 20, 0.2) },
-  "claude-opus-5": { contextTokens: MILLION, standard: perMTok(5, 25) },
-  "claude-opus-4-8": { contextTokens: MILLION, standard: perMTok(5, 25) },
-  "claude-opus-4-7": { contextTokens: MILLION, standard: perMTok(5, 25) },
-  "claude-opus-4-6": { contextTokens: MILLION, standard: perMTok(5, 25) },
-  "claude-sonnet-5-5": { contextTokens: MILLION, standard: perMTok(2, 10, 0.1) },
-  "claude-sonnet-5": { contextTokens: MILLION, standard: perMTok(2, 10) },
-  "claude-sonnet-4-6": { contextTokens: MILLION, standard: perMTok(3, 15) },
-  "claude-haiku-5-5": { contextTokens: MILLION, standard: perMTok(0.1, 0.5), longPrompt: { aboveTokens: 100_000, rate: perMTok(0.5, 2.5) } },
-  "claude-haiku-4-5": { contextTokens: 200_000, standard: perMTok(1, 5) },
+  "deepseek-chat": { contextTokens: 128_000, standard: perMTok(0.28, 0.42, 0.028) },
+  "deepseek-reasoner": { contextTokens: 128_000, standard: perMTok(0.28, 0.42, 0.028) },
+  "deepseek-flash": { contextTokens: MILLION, standard: perMTok(0.14, 0.28, 0.014) },
+  "deepseek-v4-pro": { contextTokens: MILLION, standard: perMTok(1, 3, 0.1) },
 } as const satisfies Record<string, ModelPrice>;
 
 export type LlmModel = keyof typeof ALLOWED_LLM_PRICES;

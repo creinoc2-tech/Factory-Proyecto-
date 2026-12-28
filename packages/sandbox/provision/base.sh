@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Provisions the factory's base sandbox snapshot on Render's default image. Its sha256 identifies the build,
-# so any edit here, a pin bump included, builds a new snapshot.
+# Provisiona la instantánea base del sandbox de la fábrica sobre la imagen por defecto de Render. Su sha256 identifica la construcción,
+# así que cualquier edición aquí, incluido un cambio de versión fijada, construye una nueva instantánea.
 set -euo pipefail
 
 BUN_VERSION=1.4.5
@@ -29,7 +29,7 @@ fail() {
 	exit 1
 }
 have() { command -v "$1" >/dev/null 2>&1; }
-# runuser keeps root's cwd, and node refuses to start where it can't read the nearest package.json.
+# runuser conserva el directorio de trabajo actual de root, y node se niega a arrancar donde no puede leer el package.json más cercano.
 as_runner() { (cd "$WORKSPACE_DIR" && runuser -u "$RUNNER" -- "$@"); }
 npm_quiet() { npm --no-fund --no-audit --no-update-notifier --loglevel=error "$@"; }
 
@@ -69,7 +69,7 @@ install() {
 	if ! have git; then
 		log "apt-get install git"
 		export DEBIAN_FRONTEND=noninteractive
-		# The egress allow-list admits HTTPS only.
+		# La lista de salida permitida admite solo HTTPS.
 		for src in /etc/apt/sources.list /etc/apt/sources.list.d/*; do
 			if [ -f "$src" ]; then sed -i 's|http://deb\.debian\.org/|https://deb.debian.org/|g' "$src"; fi
 		done

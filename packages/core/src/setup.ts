@@ -84,7 +84,7 @@ const STEPS: readonly { id: SetupStepId; title: string; href?: string; action?: 
     title: "Connect a provider",
     href: "/settings/harnesses",
     action: "Connect provider",
-    progress: (facts) => doneWhen(facts.providerConnected || facts.serverKey, "An API key or a subscription login, or ANTHROPIC_API_KEY on factory-web."),
+    progress: (facts) => doneWhen(facts.providerConnected || facts.serverKey, "An API key or a subscription login, or DEEPSEEK_API_KEY on factory-web."),
   },
   { id: "base_snapshot", title: "Wait for the base Render sandbox snapshot", href: "/health", action: "Open Health", progress: (facts) => BASE_SNAPSHOT[facts.baseSnapshot] },
   { id: "repo", title: "Add a repository", href: "/repos", action: "Add repository", progress: (facts) => doneWhen(facts.enabledRepo, "Any repository the GitHub App is installed on.") },

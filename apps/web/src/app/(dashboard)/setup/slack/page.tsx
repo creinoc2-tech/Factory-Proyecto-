@@ -114,8 +114,9 @@ export default async function SlackSetup() {
 }
 
 /**
- * One numbered setup step as a card: the number and title in the header, then the explanation and the step's content in
- * the body, the same in every step. `flush` lets a form own the body's padding and footer under the explanation.
+ * Un paso numerado del setup como tarjeta: el número y el título en la cabecera, luego la explicación y el contenido del
+ * paso en el cuerpo, igual en cada paso. `flush` deja que un formulario gestione el padding y el pie del cuerpo bajo la
+ * explicación.
  */
 function Step({ n, title, description, flush = false, children }: { n?: number; title: string; description?: ReactNode; flush?: boolean; children?: ReactNode }) {
   const explanation = description ? <p className="text-pretty text-muted-foreground text-sm">{description}</p> : null;

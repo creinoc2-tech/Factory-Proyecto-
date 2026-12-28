@@ -29,11 +29,11 @@ describe("the harness registry", () => {
     expect(HARNESS_IDS.filter((id) => HARNESSES[id].signIn === "device")).toEqual([...LOGIN_PROVIDER_IDS]);
   });
 
-  test("Claude's own credentials reach api.anthropic.com only, and its proxy turns reach nothing beyond the factory", () => {
-    expect(HARNESSES.claude.egress).toEqual({ proxy: [], api_key: ["api.anthropic.com"], subscription: ["api.anthropic.com"] });
+  test("DeepSeek's own credentials reach api.deepseek.com only, and its proxy turns reach nothing beyond the factory", () => {
+    expect(HARNESSES.claude.egress).toEqual({ proxy: [], api_key: ["api.deepseek.com"], subscription: ["api.deepseek.com"] });
   });
 
-  test("every Claude model is one the model proxy prices", () => {
+  test("every DeepSeek model is one the model proxy prices", () => {
     for (const { id } of HARNESSES.claude.models) expect<string | null>(llmModelOf(id)).toBe(id);
   });
 
@@ -80,7 +80,7 @@ describe("a job's harness and model", () => {
   test("the job page names the harness and the model's label, or Default", () => {
     expect(harnessLine({ harness: "codex", model: "gpt-6.2-sol" })).toBe("Codex · GPT-6.2 Sol");
     expect(harnessLine({ harness: "grok", model: null })).toBe("Grok Build · Default");
-    expect(harnessLine({ harness: "claude", model: "claude-next" }), "a model the list does not know shows its id").toBe("Claude Code · claude-next");
+    expect(harnessLine({ harness: "claude", model: "claude-next" }), "a model the list does not know shows its id").toBe("DeepSeek · claude-next");
   });
 });
 
@@ -132,10 +132,10 @@ describe("checkSetupToken", () => {
     expect(checkSetupToken(raw)).toEqual({ kind: "refused", reason });
   });
 
-  test("a subscription token pasted as a Claude key is refused, and a Claude key must be an Anthropic API key", () => {
+  test("a subscription token pasted as a DeepSeek key is refused, and a DeepSeek key must start with sk-", () => {
     expect(checkApiKey("claude", TOKEN)).toEqual({ kind: "refused", reason: "That is a subscription token. Save it as a subscription token instead." });
-    expect(checkApiKey("claude", "sk-proj-abcdef123456")).toEqual({ kind: "refused", reason: "A Claude Code key starts with sk-ant-api" });
-    expect(checkApiKey("claude", "sk-ant-api03-abcdef123456").kind).toBe("ok");
+    expect(checkApiKey("claude", "not-a-key-123456")).toEqual({ kind: "refused", reason: "A DeepSeek key starts with sk-" });
+    expect(checkApiKey("claude", "sk-abcdef123456").kind).toBe("ok");
   });
 
   test("the hint holds the last four characters and nothing more of the token", () => {
@@ -163,10 +163,10 @@ describe("turnCredentialSource", () => {
 });
 
 describe("sandboxCredential", () => {
-  test("records the wanted credential when the sandbox reaches its hosts, and the proxy for a Claude sandbox that does not", () => {
-    expect(sandboxCredential("claude", "subscription", ["api.anthropic.com", "github.com"])).toBe("subscription");
-    expect(sandboxCredential("claude", "subscription", ["github.com"]), "adopted proxy sandbox").toBe("proxy");
-    expect(sandboxCredential("claude", "proxy", ["api.anthropic.com"])).toBe("proxy");
+  test("records the wanted credential when the sandbox reaches its hosts, and the proxy for a DeepSeek sandbox that does not", () => {
+    expect(sandboxCredential("claude", "api_key", ["api.deepseek.com", "github.com"])).toBe("api_key");
+    expect(sandboxCredential("claude", "api_key", ["github.com"]), "adopted proxy sandbox").toBe("proxy");
+    expect(sandboxCredential("claude", "proxy", ["api.deepseek.com"])).toBe("proxy");
   });
 
   test("an allow-all sandbox records the credential the turn wanted", () => {

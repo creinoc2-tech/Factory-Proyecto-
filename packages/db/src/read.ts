@@ -6,7 +6,7 @@ import { events } from "./schema";
 
 export interface LogEvent {
   seq: number;
-  /** The writing transaction's id, as text. */
+  /** El id de la transacción que escribe, como texto. */
   tx: string;
   stream: string;
   streamVersion: number;
@@ -43,11 +43,11 @@ export async function readStream(db: Queryable, stream: string, afterVersion = 0
 }
 
 /**
- * A job's events across all its streams, after the cursor. Events are ordered by writing
- * transaction, then seq, and an event is returned only once its transaction id is below the
- * oldest transaction still running. Every transaction that could still commit an earlier event
- * has then finished, so a reader that resumes from its cursor never skips an event that
- * committed late.
+ * Los eventos de un trabajo en todos sus streams, después del cursor. Los eventos se ordenan por
+ * transacción que escribe, luego seq, y un evento se devuelve solo cuando el id de su transacción
+ * está por debajo de la transacción más vieja aún corriendo. Toda transacción que todavía pudiera
+ * hacer commit de un evento anterior ya terminó, así un lector que retoma desde su cursor nunca
+ * se salta un evento que hizo commit tarde.
  */
 export async function readJob(db: Queryable, job: JobId, after: JobCursor = JOB_START, limit = 500): Promise<LogEvent[]> {
   return db

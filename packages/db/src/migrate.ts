@@ -6,7 +6,7 @@ import pg from "pg";
 
 const MIGRATIONS = fileURLToPath(new URL("../drizzle", import.meta.url));
 
-/** Applies pending drizzle-kit migrations. A session lock keeps two processes starting at once from both applying them. */
+/** Aplica las migraciones pendientes de drizzle-kit. Un lock de sesión evita que dos procesos arrancando a la vez las apliquen ambos. */
 export async function migrate(connectionString: string): Promise<void> {
   const client = new pg.Client({ connectionString });
   await client.connect();

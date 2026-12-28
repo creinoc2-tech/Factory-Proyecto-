@@ -2,7 +2,7 @@ import { activeHref, NAV } from "./shell/nav";
 
 export const NOT_FOUND_TITLE = "Nothing here";
 
-/** An owner-only area, with the sentence that tells a member why it is closed, written whole for each name's number. */
+/** Un área solo para el dueño, con la frase que le explica a un miembro por qué está cerrada, escrita completa para el número de cada nombre. */
 export type OwnerArea = { label: string; why: string };
 
 const OWNER_AREAS: readonly (OwnerArea & { prefix: string })[] = [
@@ -18,7 +18,7 @@ export function ownerOnlyArea(pathname: string): OwnerArea | null {
   return area ? { label: area.label, why: area.why } : null;
 }
 
-/** The band title, which the browser tab repeats. */
+/** El título de la banda, que repite la pestaña del navegador. */
 export const ownerOnlyTitle = (area: OwnerArea) => `Only the owner can open ${area.label}`;
 
 /** The section a missing page sits under, for the band's crumb: Jobs for `/jobs/bogus`, nothing for `/nope`. */

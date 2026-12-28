@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { documentTitle } from "@/lib/page-title";
 
 /**
- * Inside the dashboard layout, so the sidebar, header band and footer stay. A member who follows a link into an owner's
- * page learns why it is closed; anyone else gets the plain answer. The owner can open every page, so for them a 404 only
- * means the page does not exist. The status stays 404 either way.
+ * Dentro del layout del dashboard, así que la barra lateral, la banda de cabecera y el pie permanecen. Un miembro que sigue
+ * un enlace a una página de dueño se entera de por qué está cerrada; cualquier otro recibe la respuesta simple. El dueño
+ * puede abrir todas las páginas, así que para él un 404 solo significa que la página no existe. El estado sigue siendo 404
+ * en ambos casos.
  */
 export default function DashboardNotFound() {
   const me = useMe();

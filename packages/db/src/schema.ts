@@ -15,7 +15,7 @@ const SEAT_STATE_LIST = sql.raw(SEAT_STATES.map((state) => `'${state}'`).join(",
 const HARNESS_LIST = sql.raw(HARNESS_IDS.map((harness) => `'${harness}'`).join(", "));
 const HARNESS_FROM_LIST = sql.raw(HARNESS_FROM.map((from) => `'${from}'`).join(", "));
 
-/** A transaction id. Text in TypeScript, so no precision is lost past 2^53. */
+/** Un id de transacción. Texto en TypeScript, así no se pierde precisión más allá de 2^53. */
 const xid8 = customType<{ data: string; driverData: string }>({ dataType: () => "xid8" });
 
 export const events = pgTable(
@@ -127,7 +127,7 @@ export const repoSecrets = pgTable(
   (t) => [primaryKey({ columns: [t.repo, t.name] })],
 );
 
-/** Projection of the job streams; rebuilt from events by `bun run db:rebuild`. */
+/** Proyección de los streams de trabajo; se reconstruye desde los eventos con `bun run db:rebuild`. */
 export const jobs = pgTable(
   "jobs",
   {
@@ -141,7 +141,7 @@ export const jobs = pgTable(
     stage: text("stage").$type<Stage>().notNull(),
     stageAt: timestamp("stage_at", { withTimezone: true }).notNull(),
     stageEventId: text("stage_event_id"),
-    /** 0 until the first attempt starts. */
+    /** 0 hasta que empieza el primer intento. */
     attempt: integer("attempt").notNull(),
     /** Null for jobs claimed before job.claimed carried the task. */
     task: text("task"),
@@ -248,7 +248,7 @@ export const turns = pgTable(
   ],
 );
 
-/** Better Auth's user, session, account and verification models; property names are its field names. */
+/** Modelos de usuario, sesión, cuenta y verificación de Better Auth; los nombres de las propiedades son los de sus campos. */
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -357,7 +357,7 @@ export const passkeys = pgTable(
   (t) => [index("passkeys_user").on(t.userId)],
 );
 
-/** Logins can be reassigned on GitHub; ids cannot. */
+/** En GitHub los logins se pueden reasignar; los ids no. */
 export const ownerBinding = pgTable(
   "owner_binding",
   {
@@ -385,8 +385,9 @@ export const githubApp = pgTable(
 );
 
 /**
- * How each Configure webhook press ended, keyed by the press's request id, so the setup page reads its own run's result
- * instead of guessing from the stored secret. `outcome` is configured, no_hook or failed; `detail` says why for the last two.
+ * Cómo terminó cada pulsación de Configure webhook, indexada por el id de petición de la pulsación, para que la página de
+ * setup lea el resultado de su propia ejecución en vez de adivinarlo por el secreto guardado. `outcome` es configured,
+ * no_hook o failed; `detail` dice por qué en los dos últimos.
  */
 export const webhookRuns = pgTable(
   "webhook_runs",

@@ -21,7 +21,7 @@ export function alive(pid: number): boolean {
 export async function driverRoot() {
   const root = mkdtempSync(`${tmpdir()}/driver-root-`);
   const bundle = bundlePaths(root, "test");
-  // Bun.build inside the test runner can't read workspace sources (bun 1.2.9), so the bundle builds in its own process.
+  // Bun.build dentro del runner de pruebas no puede leer las fuentes del workspace (bun 1.2.9), así que el bundle se construye en su propio proceso.
   const build = Bun.spawnSync(["bun", BUILD_SCRIPT, bundle.dir], { stderr: "pipe" });
   if (build.exitCode !== 0) throw new Error(`building the driver failed: ${build.stderr.toString()}`);
   const workspace = `${root}/workspace`;

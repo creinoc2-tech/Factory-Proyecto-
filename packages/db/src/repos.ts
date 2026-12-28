@@ -23,13 +23,14 @@ export async function listRepos(db: Queryable): Promise<RepoRow[]> {
 }
 
 /**
- * The stream version of the repo's newest policy change, 0 before the first. Other facts on the repo's stream, such as a
- * saved secret, leave it alone, so only a policy save can make a policy form stale.
+ * La versión de stream del cambio de política más reciente del repo, 0 antes del primero. Otros hechos en el stream del
+ * repo, como un secreto guardado, no la tocan, así que solo un guardado de política puede dejar obsoleto un formulario de
+ * política.
  */
 const policyRevision = (repo: SQL | RepoFullName) =>
   sql<number>`(select coalesce(max(${events.streamVersion}), 0)::int from ${events} where ${events.stream} = 'repo:' || ${repo} and ${events.type} = ${repoPolicyChanged.type})`;
 
-/** Each repo with the policy revision it stands at, read by one statement so both come from the same snapshot. A policy form sends the revision back with its save. */
+/** Cada repo con la revisión de política en la que está, leído en una sola sentencia para que ambos vengan de la misma instantánea. Un formulario de política devuelve la revisión con su guardado. */
 export async function listRepoPolicies(db: Queryable): Promise<(RepoRow & { revision: number })[]> {
   const rows = await db.select({ fullName: repos.fullName, enabled: repos.enabled, ...POLICY, revision: policyRevision(sql`${repos.fullName}`) }).from(repos).orderBy(asc(repos.fullName));
   return rows.map(({ revision, ...row }) => ({ ...rowOf(row), revision }));
@@ -56,12 +57,12 @@ export async function recordRepoFact<S extends z.ZodType>(tx: Tx, repo: RepoFull
   await insertEvents(tx, stream, [{ type, source: "web", payload, idempotencyKey: key }], { expectedVersion: await streamHead(tx, stream) });
 }
 
-/** `basedOn` is the policy revision the form loaded. Without it the save applies over whatever is current. */
+/** `basedOn` es la revisión de política que cargó el formulario. Sin ella, el guardado se aplica sobre lo que sea que esté vigente. */
 export type RepoPolicyChange = { repo: RepoFullName; next: RepoPolicy; by: ActorId; requestId: string; basedOn?: number };
 /**
- * `stale`: the policy changed since the form loaded, so this save would undo that change. Every outcome but
- * `not_registered` carries the policy as it stands after the call and the revision it stands at, both read under the
- * row's lock, so a form can adopt exactly what its own save wrote.
+ * `stale`: la política cambió desde que se cargó el formulario, así que este guardado desharía ese cambio. Todo resultado
+ * salvo `not_registered` lleva la política tal como queda después de la llamada y la revisión en la que está, ambos leídos
+ * bajo el lock de la fila, así que un formulario puede adoptar exactamente lo que escribió su propio guardado.
  */
 export type RepoPolicyResult = { kind: "changed" | "unchanged" | "repeated" | "stale"; policy: RepoPolicy; revision: number } | { kind: "not_registered" };
 

@@ -278,7 +278,7 @@ describeDb("runTurn against Postgres, a local sandbox and the real driver", () =
     async () => {
       const crash: CrashHook = async (at) => {
         if (at !== "after-finished-ingested" || (await pg.db.select().from(schema.llmCalls).where(eq(schema.llmCalls.turnId, s.claimed.turn))).length) return;
-        const call = { id: randomUUID(), turn: s.claimed.turn, endpoint: "messages", model: "claude-opus-5-5", reserveNanoUsd: 10, now: new Date() } as const;
+        const call = { id: randomUUID(), turn: s.claimed.turn, endpoint: "messages", model: "deepseek-chat", reserveNanoUsd: 10, now: new Date() } as const;
         expect(await admitLlmCall(pg.db, call)).toEqual({ kind: "admitted" });
         await settleLlmCall(pg.db, call.id, { usage: null, costNanoUsd: 2_500_000, end: "complete", upstreamStatus: 200, now: new Date() });
       };
@@ -297,7 +297,7 @@ describeDb("runTurn against Postgres, a local sandbox and the real driver", () =
   test(
     "a call that arrives after turn.ended's cost is summed but before it commits is refused, so the cost holds every admitted call",
     async () => {
-      const llmCall = (turn: TurnId) => ({ id: randomUUID(), turn, endpoint: "messages", model: "claude-opus-5-5", reserveNanoUsd: 10, now: new Date() }) as const;
+      const llmCall = (turn: TurnId) => ({ id: randomUUID(), turn, endpoint: "messages", model: "deepseek-chat", reserveNanoUsd: 10, now: new Date() }) as const;
       const blockedOnTurns = async () => {
         for (;;) {
           const { rows } = await pg.pool.query<{ n: number }>(`select count(*)::int as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'`);
@@ -1307,11 +1307,11 @@ describeDb("runTurn against Postgres, a local sandbox and the real driver", () =
     test(
       "a reactor turn uses the job's model, and a turn that asks for its own model keeps it",
       async () => {
-        const s = await scenario({}, { claim: { model: "claude-opus-5-5" } });
+        const s = await scenario({}, { claim: { model: "deepseek-chat" } });
         expect((await runTurn(s.deps, s.claimed.turn, run("trn-m1"))).outcome).toBe("done");
         await settleScratchPr(s.claimed);
         const models: (string | null)[] = [inputOf(s.claimed.turn).model];
-        for (const [round, model] of [null, "claude-haiku-5-5"].entries()) {
+        for (const [round, model] of [null, "deepseek-reasoner"].entries()) {
           const p = await loadTurnProgress(pg.db, s.claimed.turn);
           const reactor = { kind: "ci_fix", cause: { kind: "ci_fix", head: String(round + 1).repeat(40), round: round + 1 }, prompt: "fix the checks", model, resume: "previous" } as const;
           const requested = await pg.db.transaction((tx) => requestTurn(tx, { job: p.job, attempt: { n: p.attempt, version: p.attemptVersion } }, reactor, NO_LIMIT));
@@ -1320,7 +1320,7 @@ describeDb("runTurn against Postgres, a local sandbox and the real driver", () =
           await settleScratchPr({ ...s.claimed, turn: requested.turn });
           models.push(inputOf(requested.turn).model);
         }
-        expect(models).toEqual(["claude-opus-5-5", "claude-opus-5-5", "claude-haiku-5-5"]);
+        expect(models).toEqual(["deepseek-chat", "deepseek-chat", "deepseek-reasoner"]);
       },
       TIMEOUT,
     );
@@ -1374,15 +1374,15 @@ describeDb("runTurn against Postgres, a local sandbox and the real driver", () =
         }
       };
 
-      test("the job policy opens api.anthropic.com for a stored token or key, and nothing beyond the base for the server key", () =>
+      test("the job policy opens api.deepseek.com for a stored token or key, and nothing beyond the base for the server key", () =>
         withoutClaude(async () => {
           const s = await scenario({ networkPolicy: { type: "allow-list", hosts: ["github.com"] } });
           const p = await loadTurnProgress(pg.db, s.claimed.turn);
           expect(await jobPolicy(s.deps, p)).toEqual({ kind: "ready", policy: { type: "allow-list", hosts: ["github.com"] }, credential: "proxy" });
           await saveToken();
-          expect(await jobPolicy(s.deps, p)).toEqual({ kind: "ready", policy: { type: "allow-list", hosts: ["github.com", "api.anthropic.com"] }, credential: "subscription" });
-          await saveConnection(pg.db, LLM_KEY, "claude", { method: "api_key", apiKey: "sk-ant-api03-test-000000000000" }, actorOf("owner"));
-          expect(await jobPolicy(s.deps, p)).toEqual({ kind: "ready", policy: { type: "allow-list", hosts: ["github.com", "api.anthropic.com"] }, credential: "api_key" });
+          expect(await jobPolicy(s.deps, p)).toEqual({ kind: "ready", policy: { type: "allow-list", hosts: ["github.com", "api.deepseek.com"] }, credential: "subscription" });
+          await saveConnection(pg.db, LLM_KEY, "claude", { method: "api_key", apiKey: "sk-deepseek-test-000000000000" }, actorOf("owner"));
+          expect(await jobPolicy(s.deps, p)).toEqual({ kind: "ready", policy: { type: "allow-list", hosts: ["github.com", "api.deepseek.com"] }, credential: "api_key" });
         }));
 
       test("a token saved after the sandbox was built for the server key leaves the attempt on the server key", () =>

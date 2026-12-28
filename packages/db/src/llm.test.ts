@@ -77,7 +77,7 @@ describeDb("the LLM call ledger on Postgres", () => {
     id: randomUUID(),
     turn,
     endpoint: "messages",
-    model: "claude-opus-5-5",
+    model: "deepseek-chat",
     reserveNanoUsd: 1_000,
     now,
     ...over,

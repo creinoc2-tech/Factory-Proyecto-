@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
 /**
- * The save row's line for a refusal. When the fields show their own messages, the row only counts them, in the same
- * words for one field as for several; otherwise it shows the message itself.
+ * La línea de la fila de guardado para un rechazo. Cuando los campos muestran sus propios mensajes, la fila solo los
+ * cuenta, con las mismas palabras para un campo que para varios; si no, muestra el propio mensaje.
  */
 export function rowError(state: { kind: string; message?: string; fields?: Partial<Record<string, string>> }): string | null {
   if (state.kind !== "error") return null;
@@ -16,8 +16,8 @@ export function rowError(state: { kind: string; message?: string; fields?: Parti
 }
 
 /**
- * The one save pattern of the setup cards: status on the left, the button on the right, in the card's tinted footer.
- * `quiet` makes the button an outline, for a second form on a page that already has its primary action.
+ * El único patrón de guardado de las tarjetas de setup: estado a la izquierda, botón a la derecha, en el pie teñido de la
+ * tarjeta. `quiet` deja el botón en outline, para un segundo formulario en una página que ya tiene su acción primaria.
  */
 export function SaveRow({ pending, error, errorId, status, label, quiet = false }: { pending: boolean; error: string | null; errorId: string; status: string | null; label: string; quiet?: boolean }) {
   return (

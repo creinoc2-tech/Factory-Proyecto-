@@ -4,7 +4,7 @@ import { basename, dirname } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
-/** `out` went to the agent, `in` came from it. */
+/** `out` fue hacia el agente, `in` vino de él. */
 export type AcpRecord = { dir: "in" | "out" | "report"; t: number; frame: Record<string, unknown> };
 
 export const FAKE_ACP_AGENT = fileURLToPath(new URL("./fake-acp.ts", import.meta.url));

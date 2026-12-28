@@ -68,7 +68,7 @@ async function saveSecret(repo: string, name: string, value: string) {
   await page.goto(reposPath(repo));
   await secretsOf(repo).getByLabel(`Value of ${name} of ${repo}`, { exact: true }).fill(value);
   const save = secretsOf(repo).getByRole("button", { name: `Save ${name} of ${repo}` });
-  // Playwright scrolls a button into view to click it, so the place to keep is measured once it is in view.
+  // Playwright desplaza un botón hasta que se ve para hacer clic, así que el lugar que hay que conservar se mide una vez que está a la vista.
   await save.scrollIntoViewIfNeeded();
   const before = { url: page.url(), scrollY: Number(await page.evaluate("window.scrollY")) };
   await save.click();

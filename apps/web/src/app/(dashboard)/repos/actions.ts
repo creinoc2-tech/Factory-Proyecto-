@@ -11,8 +11,8 @@ import { reachableRepos, sameRepo } from "./reach";
 import { REPOS_PATH, resultPath, SECRET_REFUSALS, SECRET_RESULTS } from "./result";
 
 /**
- * A save answers as form state, never by navigating, so the owner keeps their place on the page. A refused save names
- * the field it is about, so the form marks it and keeps both typed values.
+ * Un guardado responde como estado del formulario, nunca navegando, para que el dueño no pierda su lugar en la página. Un
+ * guardado rechazado nombra el campo del que trata, así que el formulario lo marca y conserva ambos valores escritos.
  */
 export type SecretState = { kind: "idle" } | { kind: "saved"; message: string } | { kind: "error"; message: string; field?: "name" | "value" };
 export type DeleteSecretState = { kind: "idle" } | { kind: "deleted"; message: string } | { kind: "error"; message: string };
@@ -80,8 +80,8 @@ export async function rebuildWarmSnapshot(form: FormData): Promise<void> {
 }
 
 /**
- * Seals the value before anything else sees it, and answers with a note that names the secret but never holds its value.
- * A recipe that lists env names takes only those, since setup passes on no other.
+ * Sella el valor antes de que nada más lo vea y responde con una nota que nombra el secreto pero nunca contiene su valor.
+ * Una receta que enumera nombres de env toma solo estos, ya que el setup no pasa ningún otro.
  */
 export async function saveSecret(_previous: SecretState, form: FormData): Promise<SecretState> {
   const owner = await requireCan("change_settings");

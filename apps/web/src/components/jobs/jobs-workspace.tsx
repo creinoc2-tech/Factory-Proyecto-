@@ -107,8 +107,9 @@ const jobIn = (search: string) => {
 };
 
 /**
- * Marks a history entry whose panel the workspace opened. Back to it from the job page mounts a new workspace with the
- * panel open, which then takes focus on its heading as a keyboard open does. A link or a fresh visit carries no mark.
+ * Marca una entrada del historial cuyo panel abrió el workspace. Volver a ella desde la página del trabajo monta un
+ * workspace nuevo con el panel abierto, que entonces toma el foco en su encabezado como hace una apertura por teclado.
+ * Un enlace o una visita nueva no lleva marca.
  */
 const PANEL_SHOWN = "jobsPanelShown";
 

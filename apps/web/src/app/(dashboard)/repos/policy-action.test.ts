@@ -39,7 +39,7 @@ const { saveRepoPolicy } = await import("./policy-action");
 
 const REPO = RepoFullName.parse("acme/policy");
 
-/** The policy revision the page shows now, as a fresh page load would send it. */
+/** La revisión de política que la página muestra ahora, tal como la enviaría una carga nueva de la página. */
 const loaded = async () => String((await listRepoPolicies(database!.db)).find((row) => row.fullName === REPO)?.revision ?? 0);
 
 const formOf = async (fields: Record<string, string>) => {

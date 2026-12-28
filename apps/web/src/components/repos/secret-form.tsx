@@ -24,8 +24,8 @@ function Done({ id, children }: { id?: string; children: ReactNode }) {
 }
 
 /**
- * A deleted secret's row leaves the list, and its Delete button with it, so the section says what happened and takes
- * focus in its place. `count` tells two notes with the same text apart.
+ * La fila de un secreto borrado deja la lista, y su botón Delete con ella, así que la sección cuenta qué pasó y toma el
+ * foco en su lugar. `count` distingue dos notas con el mismo texto.
  */
 const Notes = createContext<{ note: { text: string; count: number } | null; show: (text: string) => void }>({ note: null, show: () => {} });
 
@@ -48,11 +48,11 @@ export function SecretNote() {
 }
 
 /**
- * Saves one secret, or a new one when `name` is null. The result shows under the inputs, and the page stays where it
- * is. A refusal marks the field it names and keeps what was typed; a save empties the inputs, which are read-only while it
- * runs so nothing typed then is lost. Typing again clears either result.
+ * Guarda un secreto, o uno nuevo cuando `name` es null. El resultado se muestra bajo los inputs y la página permanece
+ * donde está. Un rechazo marca el campo que nombra y conserva lo escrito; un guardado vacía los inputs, que son de solo
+ * lectura mientras corre, en vez de perder lo escrito entonces. Escribir de nuevo limpia cualquiera de los dos resultados.
  */
-/** `save` is the server action; a test passes a fake. */
+/** `save` es la server action; una prueba pasa una falsa. */
 export function SecretForm({ repo, name, save = saveSecret }: { repo: string; name: string | null; save?: typeof saveSecret }) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -132,7 +132,7 @@ export function SecretForm({ repo, name, save = saveSecret }: { repo: string; na
   );
 }
 
-/** Asks before it deletes. The section's note says what happened, since the row may leave the list. */
+/** Pregunta antes de borrar. La nota de la sección dice qué pasó, ya que la fila puede dejar la lista. */
 export function DeleteSecretButton({ repo, name }: { repo: string; name: string }) {
   const { show } = use(Notes);
   const [open, setOpen] = useState(false);

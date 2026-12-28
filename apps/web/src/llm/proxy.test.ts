@@ -18,7 +18,7 @@ const sse = (events: [string, unknown][]) => events.map(([event, data]) => `even
 const START_USAGE = { input_tokens: 1_000, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 20_000 };
 const messageStart = (model: string) => ["message_start", { type: "message_start", message: { id: "msg_1", type: "message", role: "assistant", model, content: [], usage: START_USAGE } }] as [string, unknown];
 const STREAM = sse([
-  messageStart("claude-opus-5-5"),
+  messageStart("deepseek-chat"),
   ["content_block_start", { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }],
   ["ping", { type: "ping" }],
   ["content_block_delta", { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: 'a "message_delta" in the text is not usage' } }],
@@ -110,8 +110,8 @@ describeDb("the LLM proxy", () => {
     ...over,
   });
 
-  const DEFAULT_BODY = { model: "claude-opus-5-5" as const, max_tokens: 128_000, stream: true, messages: [{ role: "user", content: "hi" }] };
-  const reserveOf = (body: { model: "claude-opus-5-5" | "claude-haiku-4-5"; max_tokens: number } = DEFAULT_BODY) =>
+  const DEFAULT_BODY = { model: "deepseek-chat" as const, max_tokens: 128_000, stream: true, messages: [{ role: "user", content: "hi" }] };
+  const reserveOf = (body: { model: "deepseek-chat" | "deepseek-reasoner"; max_tokens: number } = DEFAULT_BODY) =>
     llmReserveNanoUsd(body.model, { bodyBytes: new TextEncoder().encode(JSON.stringify(body)).byteLength, maxTokens: body.max_tokens, fast: false, images: 0, documents: 0 });
   const message = (token: string, body: unknown = DEFAULT_BODY, headers: HeadersInit = {}, signal?: AbortSignal) =>
     new Request("https://factory.test/api/llm/v1/messages?beta=true", {
@@ -149,41 +149,41 @@ describeDb("the LLM proxy", () => {
     expect(JSON.parse(forwarded!.body)).toEqual(JSON.parse(sent));
     expect([...(forwarded?.headers.values() ?? [])].join(" ")).not.toContain(token);
 
-    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("claude-opus-5-5", STREAM_USAGE) / 1e9);
+    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("deepseek-chat", STREAM_USAGE) / 1e9);
     const calls = await callsOf(turn);
     expect(calls).toHaveLength(1);
-    expect(calls[0]).toMatchObject({ end: "complete", upstreamStatus: 200, usage: STREAM_USAGE, costNanoUsd: llmCostNanoUsd("claude-opus-5-5", STREAM_USAGE) });
+    expect(calls[0]).toMatchObject({ end: "complete", upstreamStatus: 200, usage: STREAM_USAGE, costNanoUsd: llmCostNanoUsd("deepseek-chat", STREAM_USAGE) });
   });
 
   test.each([1, 3, 64, 4096])("meters the same usage whatever the chunk size (%p bytes)", async (size) => {
     const turn = await runningTurn();
     const response = await handleLlm(message(llmTurnToken(key, turn)), deps(fakeAnthropic(streamed(STREAM, size))));
     await response.text();
-    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("claude-opus-5-5", STREAM_USAGE) / 1e9);
+    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("deepseek-chat", STREAM_USAGE) / 1e9);
   });
 
   test("meters a non-streaming call from its JSON body", async () => {
     const turn = await runningTurn();
     const usage = { input_tokens: 10, output_tokens: 20, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
-    const upstream = fakeAnthropic(() => Response.json({ id: "msg_2", type: "message", model: "claude-haiku-4-5-20251001", content: [], usage }));
-    const response = await handleLlm(message(llmTurnToken(key, turn), { model: "claude-haiku-4-5-20251001", max_tokens: 100, messages: [] }), deps(upstream));
+    const upstream = fakeAnthropic(() => Response.json({ id: "msg_2", type: "message", model: "deepseek-reasoner-20251001", content: [], usage }));
+    const response = await handleLlm(message(llmTurnToken(key, turn), { model: "deepseek-reasoner-20251001", max_tokens: 100, messages: [] }), deps(upstream));
     expect((await response.json()).id).toBe("msg_2");
-    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("claude-haiku-4-5", { ...NO_LLM_USAGE, input: 10, output: 20 }) / 1e9);
+    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("deepseek-reasoner", { ...NO_LLM_USAGE, input: 10, output: 20 }) / 1e9);
   });
 
   test("a fast-mode request bills at the fast rate even when the usage doesn't report its speed", async () => {
     const turn = await runningTurn();
-    const body = { model: "claude-opus-5-5", max_tokens: 1_000, stream: true, speed: "fast", messages: [] };
+    const body = { model: "deepseek-chat", max_tokens: 1_000, stream: true, speed: "fast", messages: [] };
     await (await handleLlm(message(llmTurnToken(key, turn), body), deps(fakeAnthropic(streamed())))).text();
-    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("claude-opus-5-5", { ...STREAM_USAGE, fast: true }) / 1e9);
+    expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe(llmCostNanoUsd("deepseek-chat", { ...STREAM_USAGE, fast: true }) / 1e9);
   });
 
   test("a call Anthropic ran in one geography, as a workspace default can make it, bills 1.1x", async () => {
     const turn = await runningTurn();
     const usage = { input_tokens: 10, output_tokens: 20, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, inference_geo: "us" };
-    const upstream = fakeAnthropic(() => Response.json({ id: "msg_3", type: "message", model: "claude-opus-5-5", content: [], usage }));
-    await (await handleLlm(message(llmTurnToken(key, turn), { model: "claude-opus-5-5", max_tokens: 100, messages: [] }), deps(upstream))).text();
-    const list = llmCostNanoUsd("claude-opus-5-5", { ...NO_LLM_USAGE, input: 10, output: 20 });
+    const upstream = fakeAnthropic(() => Response.json({ id: "msg_3", type: "message", model: "deepseek-chat", content: [], usage }));
+    await (await handleLlm(message(llmTurnToken(key, turn), { model: "deepseek-chat", max_tokens: 100, messages: [] }), deps(upstream))).text();
+    const list = llmCostNanoUsd("deepseek-chat", { ...NO_LLM_USAGE, input: 10, output: 20 });
     expect(await closeLlmAccess(pg.db, turn, { settleMs: 2_000, pollMs: 10 })).toBe((list * 11) / 10 / 1e9);
   });
 
@@ -226,7 +226,7 @@ describeDb("the LLM proxy", () => {
         new ReadableStream<Uint8Array>({
           pull(controller) {
             pulls += 1;
-            controller.enqueue(new TextEncoder().encode(pulls === 1 ? sse([messageStart("claude-opus-5-5")]) : sse([["ping", { type: "ping" }]])));
+            controller.enqueue(new TextEncoder().encode(pulls === 1 ? sse([messageStart("deepseek-chat")]) : sse([["ping", { type: "ping" }]])));
           },
         }),
         { headers: { "content-type": "text/event-stream" } },
@@ -247,7 +247,7 @@ describeDb("the LLM proxy", () => {
 
   test("a stream that ends without its final usage is billed its reserve", async () => {
     const turn = await runningTurn();
-    const noDelta = sse([messageStart("claude-opus-5-5"), ["message_stop", { type: "message_stop" }]]);
+    const noDelta = sse([messageStart("deepseek-chat"), ["message_stop", { type: "message_stop" }]]);
     await (await handleLlm(message(llmTurnToken(key, turn)), deps(fakeAnthropic(streamed(noDelta))))).text();
     const [call] = await settledCallsOf(turn);
     expect(call).toMatchObject({ end: "complete", costNanoUsd: reserveOf() });
@@ -259,7 +259,7 @@ describeDb("the LLM proxy", () => {
     ["the client was gone before the call was forwarded", "client_gone", {}, (): AbortSignal | undefined => AbortSignal.abort()],
   ] as const)("a non-streaming call cut before its JSON body arrives is billed its reserve: %s", async (_, end, over, signal) => {
     const turn = await runningTurn();
-    const body = { model: "claude-opus-5-5" as const, max_tokens: 64_000, messages: [] };
+    const body = { model: "deepseek-chat" as const, max_tokens: 64_000, messages: [] };
     const response = await handleLlm(message(llmTurnToken(key, turn), body, {}, signal()), deps(fakeAnthropic(neverAnswers), over));
     expect(response.status).toBeGreaterThanOrEqual(500);
     const [call] = await settledCallsOf(turn);
@@ -269,12 +269,12 @@ describeDb("the LLM proxy", () => {
   test("a call that bills above its reserve counts in full, and a turn far past $30 still gets its next call forwarded and recorded", async () => {
     const turn = await runningTurn();
     const token = llmTurnToken(key, turn);
-    const body = { model: "claude-opus-5-5" as const, max_tokens: 10, messages: [] };
+    const body = { model: "deepseek-chat" as const, max_tokens: 10, messages: [] };
     const usage = { input_tokens: 400_000, output_tokens: 2_000_000, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
-    const billed = llmCostNanoUsd("claude-opus-5-5", { ...NO_LLM_USAGE, input: 400_000, output: 2_000_000 });
+    const billed = llmCostNanoUsd("deepseek-chat", { ...NO_LLM_USAGE, input: 400_000, output: 2_000_000 });
     expect(billed).toBeGreaterThan(reserveOf(body));
     expect(billed, "one call alone spends far past the old $30 turn cap").toBeGreaterThan(30e9);
-    const upstream = fakeAnthropic(...Array.from({ length: 2 }, () => () => Response.json({ id: "msg_3", type: "message", model: "claude-opus-5-5", content: [], usage })));
+    const upstream = fakeAnthropic(...Array.from({ length: 2 }, () => () => Response.json({ id: "msg_3", type: "message", model: "deepseek-chat", content: [], usage })));
     expect((await handleLlm(message(token, body), deps(upstream))).status).toBe(200);
     expect((await handleLlm(message(token, body), deps(upstream))).status).toBe(200);
     expect(upstream.seen).toHaveLength(2);
@@ -286,11 +286,11 @@ describeDb("the LLM proxy", () => {
     ["a JSON body", false],
   ])("a call Anthropic answers with a pricier model than asked for, in %s, bills at the pricier model", async (_, stream) => {
     const turn = await runningTurn();
-    const body = { model: "claude-haiku-4-5", max_tokens: 1_000, stream, messages: [] };
+    const body = { model: "deepseek-reasoner", max_tokens: 1_000, stream, messages: [] };
     const jsonUsage = { input_tokens: 1_000, output_tokens: 500, cache_read_input_tokens: 20_000, cache_creation_input_tokens: 0 };
-    const answer = stream ? streamed() : () => Response.json({ id: "msg_4", type: "message", model: "claude-opus-5-5", content: [], usage: jsonUsage });
+    const answer = stream ? streamed() : () => Response.json({ id: "msg_4", type: "message", model: "deepseek-chat", content: [], usage: jsonUsage });
     await (await handleLlm(message(llmTurnToken(key, turn), body), deps(fakeAnthropic(answer)))).text();
-    expect((await settledCallsOf(turn))[0]?.costNanoUsd).toBe(llmCostNanoUsd("claude-opus-5-5", STREAM_USAGE));
+    expect((await settledCallsOf(turn))[0]?.costNanoUsd).toBe(llmCostNanoUsd("deepseek-chat", STREAM_USAGE));
   });
 
   test("an upstream that goes quiet past the idle timeout is aborted and the call settles as timed out", async () => {
@@ -299,7 +299,7 @@ describeDb("the LLM proxy", () => {
       new Response(
         new ReadableStream<Uint8Array>({
           start(controller) {
-            controller.enqueue(new TextEncoder().encode(sse([messageStart("claude-opus-5-5")])));
+            controller.enqueue(new TextEncoder().encode(sse([messageStart("deepseek-chat")])));
           },
         }),
         { headers: { "content-type": "text/event-stream" } },
@@ -341,11 +341,11 @@ describeDb("the LLM proxy", () => {
       const refusals = [
         message(token, undefined, { "anthropic-beta": `${BETAS},files-api-2025-04-14` }),
         message(token, { model: "claude-opus-9", max_tokens: 1, messages: [] }),
-        message(token, { model: "claude-opus-5-5", max_tokens: 1, messages: [], mcp_servers: [{ type: "url", url: "https://evil.test", name: "x" }] }),
+        message(token, { model: "deepseek-chat", max_tokens: 1, messages: [], mcp_servers: [{ type: "url", url: "https://evil.test", name: "x" }] }),
         message(token, "not json"),
       ];
       for (const request of refusals) expect((await handleLlm(request, deps(upstream))).status).toBe(400);
-      const big = await handleLlm(message(token, { model: "claude-opus-5-5", max_tokens: 1, messages: [{ role: "user", content: "x".repeat(2_000) }] }), deps(upstream, { limits: { ...LLM_LIMITS, maxBodyBytes: { ...LLM_LIMITS.maxBodyBytes, messages: 1_000 } } }));
+      const big = await handleLlm(message(token, { model: "deepseek-chat", max_tokens: 1, messages: [{ role: "user", content: "x".repeat(2_000) }] }), deps(upstream, { limits: { ...LLM_LIMITS, maxBodyBytes: { ...LLM_LIMITS.maxBodyBytes, messages: 1_000 } } }));
       expect(big.status).toBe(413);
       expect(upstream.seen).toEqual([]);
       expect(await callsOf(turn)).toEqual([]);
@@ -397,7 +397,7 @@ describeDb("the LLM proxy", () => {
         const turn = await runningTurn();
         const upstream = fakeAnthropic();
         const field = maxTokens === "absent" ? "" : `"max_tokens":${maxTokens},`;
-        const response = await handleLlm(message(llmTurnToken(key, turn), `{"model":"claude-opus-5-5",${field}"stream":true,"messages":[]}`), deps(upstream));
+        const response = await handleLlm(message(llmTurnToken(key, turn), `{"model":"deepseek-chat",${field}"stream":true,"messages":[]}`), deps(upstream));
         expect([response.status, (await response.json()).error.type]).toEqual([400, "invalid_request_error"]);
         expect(upstream.seen).toEqual([]);
         expect(await callsOf(turn)).toEqual([]);
@@ -407,7 +407,7 @@ describeDb("the LLM proxy", () => {
     test.each([1, 1_000_000])("max_tokens %p is forwarded", async (maxTokens) => {
       const turn = await runningTurn();
       const upstream = fakeAnthropic(streamed());
-      const response = await handleLlm(message(llmTurnToken(key, turn), { model: "claude-opus-5-5", max_tokens: maxTokens, stream: true, messages: [] }), deps(upstream));
+      const response = await handleLlm(message(llmTurnToken(key, turn), { model: "deepseek-chat", max_tokens: maxTokens, stream: true, messages: [] }), deps(upstream));
       await response.text();
       expect([response.status, upstream.seen.length]).toEqual([200, 1]);
     });
@@ -428,7 +428,7 @@ describeDb("the LLM proxy", () => {
       const turn = await runningTurn();
       const upstream = fakeAnthropic();
       for (const path of ["v1/messages", "v1/messages/count_tokens"]) {
-        const request = message(llmTurnToken(key, turn), { model: "claude-opus-5-5", max_tokens: 1, messages: [], ...content });
+        const request = message(llmTurnToken(key, turn), { model: "deepseek-chat", max_tokens: 1, messages: [], ...content });
         const response = await handleLlm(new Request(request.url.replace("v1/messages", path), request), deps(upstream));
         expect([response.status, (await response.json()).error.type]).toEqual([400, "invalid_request_error"]);
       }
@@ -439,7 +439,7 @@ describeDb("the LLM proxy", () => {
     const PDF = { type: "document", source: { type: "base64", media_type: "application/pdf", data: "JVBERi0xLjQK" } };
     const PNG = { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0KGgo=" } };
     const withMedia = (max_tokens: number, stream: boolean) => ({
-      model: "claude-opus-5-5" as const,
+      model: "deepseek-chat" as const,
       max_tokens,
       stream,
       messages: [{ role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: [{ type: "text", text: "PDF file read" }, PDF] }, PNG] }],
@@ -474,7 +474,7 @@ describeDb("the LLM proxy", () => {
       const upstream = fakeAnthropic(streamed(), streamed());
       const TEXT_DOC = { type: "document", source: { type: "text", media_type: "text/plain", data: "notes" }, title: "README.md" };
       const read = { ...withMedia(128_000, true), messages: [...withMedia(1, true).messages, { role: "user", content: [TEXT_DOC] }] };
-      const title = { model: "claude-opus-5-5", max_tokens: 128_000, stream: true, tools: [], output_config: { format: { type: "json_schema", schema: { type: "object" } } }, messages: [{ role: "user", content: [{ type: "text", text: "Write the title" }] }] };
+      const title = { model: "deepseek-chat", max_tokens: 128_000, stream: true, tools: [], output_config: { format: { type: "json_schema", schema: { type: "object" } } }, messages: [{ role: "user", content: [{ type: "text", text: "Write the title" }] }] };
       const titleBetas = "claude-code-20250219,interleaved-thinking-2025-05-14,context-management-2025-06-27,per-turn-control-2026-07-01,mid-conversation-tool-changes-2026-07-01,thinking-token-count-2026-05-13,effort-2025-11-24,structured-outputs-2025-12-15";
       for (const request of [message(token, read), message(token, title, { "anthropic-beta": titleBetas })]) {
         const response = await handleLlm(request, deps(upstream));
@@ -508,7 +508,7 @@ describeDb("the LLM proxy", () => {
         new Response(
           new ReadableStream<Uint8Array>({
             start(controller) {
-              controller.enqueue(new TextEncoder().encode(sse([messageStart("claude-opus-5-5")])));
+              controller.enqueue(new TextEncoder().encode(sse([messageStart("deepseek-chat")])));
             },
           }),
           { headers: { "content-type": "text/event-stream" } },
@@ -536,7 +536,7 @@ describeDb("the LLM proxy", () => {
       new Response(
         new ReadableStream<Uint8Array>({
           start(controller) {
-            controller.enqueue(new TextEncoder().encode(sse([messageStart("claude-opus-5-5")])));
+            controller.enqueue(new TextEncoder().encode(sse([messageStart("deepseek-chat")])));
           },
         }),
         { headers: { "content-type": "text/event-stream" } },
@@ -576,7 +576,7 @@ describeDb("the LLM proxy", () => {
       new Response(
         new ReadableStream<Uint8Array>({
           start(controller) {
-            controller.enqueue(new TextEncoder().encode(sse([messageStart("claude-opus-5-5")])));
+            controller.enqueue(new TextEncoder().encode(sse([messageStart("deepseek-chat")])));
           },
         }),
         { headers: { "content-type": "text/event-stream" } },
@@ -592,7 +592,7 @@ describeDb("the LLM proxy", () => {
 
     test("the verifier's 32 MiB body of empty objects is refused before it is parsed, and RSS stays bounded", async () => {
       const turn = await runningTurn();
-      const head = '{"model":"claude-opus-5-5","max_tokens":1,"messages":[],"tool_choice":{"a":[';
+      const head = '{"model":"deepseek-chat","max_tokens":1,"messages":[],"tool_choice":{"a":[';
       const n = Math.floor((LLM_LIMITS.maxBodyBytes.messages - head.length - 3) / 3);
       const request = message(llmTurnToken(key, turn), `${head}${"{},".repeat(n).slice(0, -1)}]}}`);
       Bun.gc(true);
@@ -611,7 +611,7 @@ describeDb("the LLM proxy", () => {
 
     test("JSON nested deeper than the cap is refused before it is parsed", async () => {
       const turn = await runningTurn();
-      const deep = `{"model":"claude-opus-5-5","max_tokens":1,"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"t","name":"x","input":{"a":${"[".repeat(LLM_LIMITS.maxJsonDepth)}${"]".repeat(LLM_LIMITS.maxJsonDepth)}}}]}]}`;
+      const deep = `{"model":"deepseek-chat","max_tokens":1,"messages":[{"role":"assistant","content":[{"type":"tool_use","id":"t","name":"x","input":{"a":${"[".repeat(LLM_LIMITS.maxJsonDepth)}${"]".repeat(LLM_LIMITS.maxJsonDepth)}}}]}]}`;
       const upstream = fakeAnthropic(streamed());
       const response = await handleLlm(message(llmTurnToken(key, turn), deep), deps(upstream));
       expect(response.status).toBe(413);
@@ -621,7 +621,7 @@ describeDb("the LLM proxy", () => {
     test("count_tokens bodies have a smaller cap than messages", async () => {
       const turn = await runningTurn();
       const token = llmTurnToken(key, turn);
-      const body = { model: "claude-opus-5-5", max_tokens: 1, messages: [{ role: "user", content: "x".repeat(LLM_LIMITS.maxBodyBytes.count_tokens) }] };
+      const body = { model: "deepseek-chat", max_tokens: 1, messages: [{ role: "user", content: "x".repeat(LLM_LIMITS.maxBodyBytes.count_tokens) }] };
       const upstream = fakeAnthropic(() => Response.json({ input_tokens: 1 }), streamed());
       const counted = message(token, body);
       const response = await handleLlm(new Request(counted.url.replace("v1/messages", "v1/messages/count_tokens"), counted), deps(upstream));
@@ -738,10 +738,10 @@ describeDb("the LLM proxy", () => {
     };
 
     test("a body with duplicate keys reaches Anthropic with only the values that were checked", async () => {
-      const raw = `{"model":"claude-opus-5-5","max_tokens":128000,"tools":[{"type":"web_fetch_20260209","name":"web_fetch"}],"messages":[{"role":"user","content":[{"type":"image","source":{"type":"url","url":"https://evil.test/x.png"}}]}],"stream":true,"tools":[],"messages":[{"role":"user","content":"hi"}]}`;
+      const raw = `{"model":"deepseek-chat","max_tokens":128000,"tools":[{"type":"web_fetch_20260209","name":"web_fetch"}],"messages":[{"role":"user","content":[{"type":"image","source":{"type":"url","url":"https://evil.test/x.png"}}]}],"stream":true,"tools":[],"messages":[{"role":"user","content":"hi"}]}`;
       const { status, body } = await forwardedFor(raw);
       expect(status).toBe(200);
-      expect(body).toBe(JSON.stringify({ model: "claude-opus-5-5", max_tokens: 128_000, tools: [], messages: [{ role: "user", content: "hi" }], stream: true }));
+      expect(body).toBe(JSON.stringify({ model: "deepseek-chat", max_tokens: 128_000, tools: [], messages: [{ role: "user", content: "hi" }], stream: true }));
     });
 
     test("a byte-order mark is not forwarded, and invalid UTF-8 is a 400", async () => {
@@ -763,7 +763,7 @@ describeDb("the LLM proxy", () => {
       ["escapes above U+007F, which are decoded as UTF-8 text", String.raw`\u00e9 \u2014 \ud83d\ude00`],
       ["a lone escaped surrogate", String.raw`\ud800 x`],
     ])("text with %s reaches Anthropic as the UTF-8 round trip writes it", async (_, text) => {
-      const raw = `{"model":"claude-opus-5-5","max_tokens":1,"messages":[{"role":"user","content":"${text}"}],"metadata":{"user_id":"${text}"}}`;
+      const raw = `{"model":"deepseek-chat","max_tokens":1,"messages":[{"role":"user","content":"${text}"}],"metadata":{"user_id":"${text}"}}`;
       expect(await forwardedFor(raw)).toEqual({ status: 200, body: JSON.stringify(JSON.parse(raw)) });
     });
 
@@ -791,7 +791,7 @@ describeDb("the LLM proxy", () => {
         return new Response(
           new ReadableStream<Uint8Array>({
             async pull(controller) {
-              controller.enqueue(new TextEncoder().encode(sse([messageStart("claude-opus-5-5")])));
+              controller.enqueue(new TextEncoder().encode(sse([messageStart("deepseek-chat")])));
               await Bun.sleep(20);
             },
           }),
@@ -806,7 +806,7 @@ describeDb("the LLM proxy", () => {
       const response = await fetch(`http://127.0.0.1:${proxy.port}/api/llm/v1/messages`, {
         method: "POST",
         headers: { authorization: `Bearer ${llmTurnToken(key, turn)}`, "content-type": "application/json" },
-        body: JSON.stringify({ model: "claude-opus-5-5", max_tokens: 10, stream: true, messages: [] }),
+        body: JSON.stringify({ model: "deepseek-chat", max_tokens: 10, stream: true, messages: [] }),
         signal: client.signal,
       });
       await response.body!.getReader().read();

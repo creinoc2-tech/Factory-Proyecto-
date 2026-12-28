@@ -52,10 +52,10 @@ async function save(owner: Dashboard, values: { autonomy?: string; maxRunning?: 
   return { outcome: await outcome.innerText(), post };
 }
 
-/** The policy revision a page loaded now would send: the stream version of the newest policy change. */
+/** La revisión de política que enviaría una página cargada ahora: la versión del stream del cambio de política más reciente. */
 const policyRevision = async () => rows(`select coalesce(max(stream_version), 0) from events where stream = 'repo:${repo}' and type = 'repo.policy_changed'`);
 
-/** Sends the page's own action post again from `who`'s browser context, with a new request id, the current revision and another autonomy. */
+/** Reenvía el POST de la propia acción de la página desde el contexto del navegador de `who`, con un nuevo id de petición, la revisión actual y otra autonomía. */
 const replay = async (who: Dashboard, post: ActionPost, autonomy: string) => {
   const revision = await policyRevision();
   return who.page.request.post(new URL("/repos", who.base).toString(), {

@@ -18,7 +18,7 @@ const RESULTS = {
 } as const satisfies Record<string, (repo: string) => string>;
 export type RepoResult = keyof typeof RESULTS;
 
-/** What a secret's save or delete did, shown in place by the form that sent it. */
+/** Qué hizo el guardado o borrado de un secreto, mostrado en el lugar por el formulario que lo envió. */
 export const SECRET_RESULTS = {
   saved: (repo: string, name: string) => `${name} saved for ${repo}. Jobs that start from now on get it; its value is not shown again.`,
   deleted: (repo: string, name: string) => `${name} deleted from ${repo}. Jobs that start from now on run without it.`,

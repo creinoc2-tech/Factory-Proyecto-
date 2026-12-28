@@ -232,7 +232,7 @@ describe("the run replay", () => {
   test("the harness line names the model as the list does, and the source moves to its hover title", () => {
     const view = foldFeed(EMPTY_VIEW, [at({ type: "job.claimed", payload: { key: "d-abc", title: "Create hello.txt", repo: RepoFullName.parse("acme/web"), harness: "claude", model: null, harness_from: "picked" } }, "job")]);
     const head = header(view);
-    expect(text(head)).toContain("Claude Code · Default");
+    expect(text(head)).toContain("DeepSeek · Default");
     expect(text(head)).not.toContain("picked when filed");
     expect(head).toContain('title="Harness picked when filed"');
   });

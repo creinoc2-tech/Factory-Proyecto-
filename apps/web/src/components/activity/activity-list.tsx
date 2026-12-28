@@ -89,7 +89,7 @@ function Subject({ entry }: { entry: ActivityEntry }) {
   );
 }
 
-/** What a dismissed Inbox item was, read from its item key (`<kind>:<job>#<attempt>:<instance>`), which the row never shows. */
+/** Qué era un elemento del Inbox descartado, leído de su clave de elemento (`<kind>:<job>#<attempt>:<instance>`), que la fila nunca muestra. */
 const DISMISSED: Readonly<Record<InboxKind, string>> = {
   question: "dismissed the question of",
   review: "dismissed the review of",
@@ -100,9 +100,10 @@ const DISMISSED: Readonly<Record<InboxKind, string>> = {
 };
 
 /**
- * A stop fails the job with the move `settleMoveId("stop", job, attempt)`, which is a failed item's instance, so a stop's
- * key reads `failed:<job>#<attempt>:stop:<job>#<attempt>`. Rebuilding it from its first half tells a stop from a failure
- * for any job id, as the Inbox card's `Stopped` does.
+ * Una detención falla el trabajo con el movimiento `settleMoveId("stop", job, attempt)`, que es la instancia de un
+ * elemento failed, así que la clave de una detención se lee `failed:<job>#<attempt>:stop:<job>#<attempt>`. Reconstruirla
+ * desde su primera mitad distingue una detención de un fallo para cualquier id de trabajo, como hace `Stopped` en la
+ * tarjeta del Inbox.
  */
 function isStopKey(key: string): boolean {
   const head = "failed:";
@@ -121,7 +122,7 @@ export function verbOf(entry: Pick<ActivityEntry, "action" | "detail">): string 
   return kind === "failed" && isStopKey(key) ? "dismissed the stopped job" : DISMISSED[kind];
 }
 
-/** `noTarget` marks a keyed row with nowhere for this viewer to go, so the page's `Enter open` hint hides while it is active. */
+/** `noTarget` marca una fila con clave sin destino para este espectador, así que la pista `Enter open` de la página se oculta mientras está activa. */
 function Row({ entry, item, noTarget = false }: { entry: ActivityEntry; item?: ListItemProps; noTarget?: boolean }) {
   const { icon: Icon } = ACTION[entry.action];
   const verb = verbOf(entry);

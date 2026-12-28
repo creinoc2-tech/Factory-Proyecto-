@@ -108,12 +108,12 @@ export async function rotateWebhookSecret<T>(db: Db, keys: SealingKeys, secret: 
   });
 }
 
-/** How one Configure webhook press ended. */
+/** Cómo terminó una pulsación de Configure webhook. */
 export type WebhookRunResult = { outcome: "configured" } | { outcome: "no_hook"; detail: string } | { outcome: "failed"; detail: string };
 
 /**
- * Records how the run for `requestId` ended. A later attempt of the same run replaces an earlier one's result, so a retry
- * that succeeds after a failure is what the page reads.
+ * Registra cómo terminó la ejecución para `requestId`. Un intento posterior de la misma ejecución reemplaza el resultado
+ * de uno anterior, así que un reintento que sale bien después de un fallo es lo que lee la página.
  */
 export async function recordWebhookRun(db: Queryable, requestId: string, result: WebhookRunResult): Promise<void> {
   const detail = result.outcome === "configured" ? null : result.detail.slice(0, 2_000);
@@ -123,7 +123,7 @@ export async function recordWebhookRun(db: Queryable, requestId: string, result:
     .onConflictDoUpdate({ target: webhookRuns.requestId, set: { outcome: result.outcome, detail, finishedAt: sql`now()` } });
 }
 
-/** How the run for `requestId` ended, or null while it has not. */
+/** Cómo terminó la ejecución para `requestId`, o null mientras no ha terminado. */
 export async function webhookRunResult(db: Queryable, requestId: string): Promise<WebhookRunResult | null> {
   const [row] = await db.select({ outcome: webhookRuns.outcome, detail: webhookRuns.detail }).from(webhookRuns).where(eq(webhookRuns.requestId, requestId));
   if (!row) return null;

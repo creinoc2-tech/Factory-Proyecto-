@@ -83,11 +83,11 @@ export interface DriverHost {
   input(turn: TurnId): Promise<TurnInput | null>;
   /** Idempotent: one driver per turn, ever. Only the driver's own answer is a result; a failed exec throws. */
   start(turn: TurnId): Promise<HostStart>;
-  /** Calls `onLine` for each complete line after seq `after`, in order. */
+  /** Llama a `onLine` por cada línea completa después de seq `after`, en orden. */
   follow(turn: TurnId, after: number, onLine: (line: string) => void, opts?: FollowOptions): Promise<FollowEnd>;
   control(turn: TurnId, message: ControlMessage): Promise<void>;
   reap(turn: TurnId): Promise<ReapResult>;
-  /** The whole log, through the file API: buffered exec keeps only 256 KiB. */
+  /** Todo el log, a través de la API de archivos: el exec con búfer solo guarda 256 KiB. */
   readLog(turn: TurnId): Promise<string>;
   changes(turn: TurnId, baseSha: string, limits?: ChangeLimits): Promise<{ set: ChangeSet; containsBase: boolean }>;
   /** Unparsed, for the store's gate to check. Null when nothing readable came back. */
@@ -118,7 +118,7 @@ export interface DriverHostOptions {
   bundle?: DriverBundle;
   root?: string;
   credsRoot?: string;
-  /** Records raw ACP frames to the turn's acp.jsonl, for fixtures. */
+  /** Graba los cuadros ACP crudos en el acp.jsonl del turno, para los fixtures. */
   record?: boolean;
 }
 

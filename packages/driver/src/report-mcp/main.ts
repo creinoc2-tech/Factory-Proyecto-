@@ -15,7 +15,7 @@ const screenshotsDescription = (dir: string | undefined) =>
     ? `PNG screenshots of the visible changes, each with a caption. Save each file directly in ${dir}, at most ${SCREENSHOT_LIMITS.fileBytes / 1024 / 1024} MiB each. That directory is outside your checkout and never committed.`
     : "Screenshots are not available in this turn. Leave this out.";
 
-// Flat object schemas: the model API refuses a top-level oneOf, so the waiting-needs-a-question rule is checked by StageReport after the call.
+// Esquemas de objeto planos: la API del modelo rechaza un oneOf de nivel superior, así que la regla de que waiting necesita pregunta la comprueba StageReport después de la llamada.
 const tools = (screenshotDir: string | undefined) => [
   {
     name: "report_stage",

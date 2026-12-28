@@ -32,7 +32,7 @@ const RESULTS: Record<string, { text: string; tone: "success" | "info" | "error"
 };
 
 const link = "underline underline-offset-4 hover:text-foreground";
-/** The muted footer line's link keeps the underline every other link has, and a tap target tall enough on a phone. */
+/** El enlace de la línea tenue del pie conserva el subrayado que tienen todos los demás enlaces y un área táctil suficientemente alta en un teléfono. */
 const footerLink = `${link} inline-block py-1`;
 
 export default async function GitHubAppSetup({ searchParams }: { searchParams: Promise<{ result?: string | string[] }> }) {

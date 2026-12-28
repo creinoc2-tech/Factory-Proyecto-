@@ -159,7 +159,7 @@ export function createAuth(config: AuthConfig, database: Db) {
     rateLimit: { enabled: true, storage: "memory", customRules: PASSKEY_SIGN_IN_RULES },
     user: {
       additionalFields: { githubLogin: { type: "string", required: true } },
-      // Gates creating, linking and signing in a user, so a refusal leaves no user and no session behind.
+      // Controla la creación de un usuario, su vinculación y su inicio de sesión, así que un rechazo no deja ni usuario ni sesión.
       validateUserInfo: async ({ source }) => {
         const account = source.oauth?.providerId === "github" ? githubAccount(source.oauth.profile) : null;
         if (!account) return { error: "github_profile_invalid", errorDescription: "GitHub returned no account id and login." };

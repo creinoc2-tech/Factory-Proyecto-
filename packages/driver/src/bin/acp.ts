@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { RequestId } from "./core";
 import { TURN_LIMITS } from "./limits";
 
-/** Unknown requests (fs/*, terminal/*) are answered in this file: the driver advertises neither. */
+/** Las peticiones desconocidas (fs/*, terminal/*) se responden en este archivo: el driver no anuncia ninguna. */
 export type AcpIncoming =
   | { kind: "response"; id: RequestId; result: unknown }
   | { kind: "error"; id: RequestId; error: AcpError }

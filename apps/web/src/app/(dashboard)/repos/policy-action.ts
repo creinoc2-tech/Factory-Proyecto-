@@ -11,9 +11,10 @@ import { REPOS_PATH } from "./result";
 
 export type RepoPolicyField = "autonomy" | "maxRunning" | "defaultHarness" | "defaultModel" | "requireBugbot";
 /**
- * `stale`: the policy changed in another tab since this form loaded, so this save would undo that change. `saved` and
- * `unchanged` carry the policy as it now stands and its revision, read under the save's lock, which the form adopts.
- * `field` names the input a refusal is about.
+ * `stale`: la política cambió en otra pestaña desde que este formulario se cargó, así que este guardado desharía ese
+ * cambio. `saved` y `unchanged` llevan la política tal como está ahora y su revisión, leída bajo el lock del guardado,
+ * que el formulario adopta.
+ * `field` nombra el input del que trata un rechazo.
  */
 export type RepoPolicyState =
   | { kind: "idle" }

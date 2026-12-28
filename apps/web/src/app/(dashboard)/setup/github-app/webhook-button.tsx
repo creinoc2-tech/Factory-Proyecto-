@@ -28,7 +28,7 @@ function useRun() {
   return { ...run, requestId };
 }
 
-/** The button sits in the card's header and its result in the card's body, so both read one run. */
+/** El botón está en la cabecera de la tarjeta y su resultado en el cuerpo de la tarjeta, así que ambos leen una misma ejecución. */
 const RunContext = createContext<Run | null>(null);
 
 export function WebhookRun({ children }: { children: ReactNode }) {
@@ -42,8 +42,8 @@ const useRunContext = () => {
 };
 
 /**
- * The first press configures at once. A rotate breaks GitHub's signed deliveries until GitHub holds the new secret, so it
- * asks first.
+ * La primera pulsación configura enseguida. Una rotación rompe las entregas firmadas de GitHub hasta que GitHub tenga el
+ * nuevo secreto, así que pregunta antes.
  */
 export function WebhookButton({ secretStored }: { secretStored: boolean }) {
   const { form, pending, requestId } = useRunContext();
@@ -100,8 +100,9 @@ export function WebhookButton({ secretStored }: { secretStored: boolean }) {
 const POLL_MS = 2_000;
 
 /**
- * The last press's result, inside the Webhook card. It asks for the result its run recorded under the press's request id
- * until there is one or WEBHOOK_WAIT_MS has passed, then re-reads the page so the card shows the stored state.
+ * El resultado de la última pulsación, dentro de la tarjeta Webhook. Pide el resultado que registró su ejecución bajo el
+ * id de petición de la pulsación hasta que hay uno o pasó WEBHOOK_WAIT_MS, luego vuelve a leer la página para que la
+ * tarjeta muestre el estado guardado.
  */
 export function WebhookResult({ read = webhookRunOf }: { read?: (requestId: string) => Promise<WebhookRunResult | null> }) {
   const { state } = useRunContext();

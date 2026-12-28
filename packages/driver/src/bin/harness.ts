@@ -7,8 +7,10 @@ type CredentialEnv = { readonly [K in TurnAuth["kind"]]?: (auth: AuthOf<K>) => R
 
 export type ProfileCredentials = { env: CredentialEnv; loginFile: string | null };
 
-/** Claude Code on its own credential talks to api.anthropic.com only, the one host its sandbox may reach. */
+/** DeepSeek usa la API compatible con Anthropic de Claude Code; estas banderas evitan tr�fico no esencial. */
 const CLAUDE_DIRECT = { CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", DISABLE_AUTOUPDATER: "1", DISABLE_TELEMETRY: "1", CLAUDE_CODE_DISABLE_FEATURE_FLAGS: "1" } as const;
+const DEEPSEEK_BASE_URL = "https://api.deepseek.com/anthropic";
+const DEEPSEEK_DEFAULT_MODEL = "deepseek-chat";
 
 export type ModelSetting = { via: "env"; name: string } | { via: "config_option" };
 
@@ -33,8 +35,8 @@ export const HARNESS_PROFILES: { readonly [H in HarnessId]: HarnessProfile & { h
     credentials: {
       env: {
         proxy: (auth) => ({ ANTHROPIC_BASE_URL: auth.base_url, ANTHROPIC_AUTH_TOKEN: auth.token }),
-        api_key: (auth) => ({ ANTHROPIC_API_KEY: auth.value, ...CLAUDE_DIRECT }),
-        oauth_token: (auth) => ({ CLAUDE_CODE_OAUTH_TOKEN: auth.value, ...CLAUDE_DIRECT }),
+        api_key: (auth) => ({ ANTHROPIC_BASE_URL: DEEPSEEK_BASE_URL, ANTHROPIC_AUTH_TOKEN: auth.value, ANTHROPIC_MODEL: DEEPSEEK_DEFAULT_MODEL, ANTHROPIC_SMALL_FAST_MODEL: DEEPSEEK_DEFAULT_MODEL, ...CLAUDE_DIRECT }),
+        oauth_token: (auth) => ({ ANTHROPIC_BASE_URL: DEEPSEEK_BASE_URL, ANTHROPIC_AUTH_TOKEN: auth.value, ANTHROPIC_MODEL: DEEPSEEK_DEFAULT_MODEL, ANTHROPIC_SMALL_FAST_MODEL: DEEPSEEK_DEFAULT_MODEL, ...CLAUDE_DIRECT }),
       },
       loginFile: null,
     },

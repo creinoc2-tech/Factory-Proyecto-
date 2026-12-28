@@ -25,7 +25,7 @@ export interface ConsoleCheck {
   level: HealthLevel;
   /** One line for the row. */
   reading: ReactNode;
-  /** Null for a check with no time to show, such as configuration nobody has saved. */
+  /** Null para un check sin hora que mostrar, como una configuración que nadie guardó todavía. */
   updated: ReactNode | null;
   reasons: string[];
   detail: ReactNode;

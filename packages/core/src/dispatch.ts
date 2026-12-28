@@ -7,7 +7,7 @@ export type TaskName = "runTurn" | "openPr" | "advanceJob" | "reconcile" | "conf
 export type RunStatus = "pending" | "running" | "succeeded" | "failed" | "canceled" | "unknown";
 
 export interface TaskStarter {
-  /** A repeated key within 24 h returns the first run, on the same workflow version. */
+  /** Una clave repetida dentro de 24 h devuelve la primera ejecución, en la misma versión del workflow. */
   start(task: TaskName, args: unknown[], idempotencyKey: string): Promise<{ runId: string }>;
   status(runId: string): Promise<RunStatus>;
   /** DELETE /v1/task-runs/{id}; a cancelled run is not retried. "over": the run had already ended, so nothing was cancelled. */

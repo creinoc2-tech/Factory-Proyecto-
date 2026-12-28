@@ -22,7 +22,7 @@ const DateOnly = ({ at }: { at: Date }) => <LocalTime iso={at.toISOString()} for
 
 const grid = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_8rem_6.5rem_2rem]";
 
-/** A list of seats under People with access: its h3 is at the size of the section's own heading, so it reads as a peer list, not a footnote. */
+/** Una lista de asientos bajo Personas con acceso: su h3 tiene el tamaño del encabezado de la propia sección, así que se lee como una lista de pares, no como una nota al pie. */
 function SubList({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   return (
     <>

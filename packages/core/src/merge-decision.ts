@@ -11,7 +11,7 @@ export type Autonomy = z.infer<typeof autonomySchema>;
 
 export const CHECKS_TIMEOUT_MS = 60 * 60_000;
 export const BUGBOT_WAIT_MS = 10 * 60_000;
-/** How long a head with no check run and no status may wait for CI to start before it counts as having none. */
+/** Cuánto puede esperar un head sin check run ni status para que CI arranque antes de contar como que no tiene CI. */
 export const DEFAULT_NO_CI_GRACE_MS = 5 * 60_000;
 
 export const MERGE_OUTCOMES = ["merge", "handover", "pending"] as const;

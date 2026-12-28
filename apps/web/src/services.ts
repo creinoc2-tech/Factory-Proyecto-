@@ -11,10 +11,10 @@ import { lensReads, type LensReads } from "./lens/reads";
 import { createHub, type JobHub } from "./live/hub";
 import { LLM_LIMITS, type LlmProxyDeps, noOpenCalls } from "./llm/proxy";
 
-/** Below checkHealth's outer deadline, so the driver retires a stalled connection before the probe gives up on it. */
+/** Por debajo del plazo externo de checkHealth, para que el driver retire una conexión atascada antes de que la sonda se rinda con ella. */
 export const DRIVER_TIMEOUT_MS = 1_500;
 
-function env(name: "DATABASE_URL" | "RENDER_API_KEY" | "ANTHROPIC_API_KEY"): string {
+function env(name: "DATABASE_URL" | "RENDER_API_KEY" | "DEEPSEEK_API_KEY"): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
   return value;
@@ -79,7 +79,7 @@ export function reads(): LensReads {
 
 export const sealingKey = (): SealingKeys => sealingKeysFrom(process.env);
 
-// pg reads query_timeout per query (lib/client.js) and destroys the client on release, but @types/pg leaves it off QueryConfig.
+// pg lee query_timeout por consulta (lib/client.js) y destruye el cliente al liberarlo, pero @types/pg lo omite en QueryConfig.
 const PING: pg.QueryConfig & { query_timeout: number } = { text: "select 1", query_timeout: DRIVER_TIMEOUT_MS };
 
 export const pingDatabase = (pool: pg.Pool) => pool.query(PING);
@@ -90,8 +90,8 @@ export function llmProxyDeps(): LlmProxyDeps {
   llm ??= {
     db: db().db,
     key: sealingKey(),
-    anthropicKey: env("ANTHROPIC_API_KEY"),
-    upstream: "https://api.anthropic.com",
+    anthropicKey: env("DEEPSEEK_API_KEY"),
+    upstream: "https://api.deepseek.com/anthropic",
     fetch,
     limits: LLM_LIMITS,
     clock: () => new Date(),

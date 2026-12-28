@@ -2,12 +2,12 @@ import { createConnection, createServer, type Server, type Socket } from "node:n
 
 export interface StallProxy {
   port: number;
-  /** Established connections stop passing bytes but stay open; connections made afterwards work normally. */
+  /** Las conexiones establecidas dejan de pasar bytes pero siguen abiertas; las conexiones hechas después funcionan con normalidad. */
   stallOpenConnections(): void;
   close(): Promise<void>;
 }
 
-/** A TCP proxy that reproduces a peer that goes silent without closing the socket. */
+/** Un proxy TCP que reproduce a un par que se queda callado sin cerrar el socket. */
 export async function stallProxy(target: { host: string; port: number }): Promise<StallProxy> {
   const open = new Set<{ client: Socket; upstream: Socket; stalled: boolean }>();
   const server: Server = createServer((client) => {

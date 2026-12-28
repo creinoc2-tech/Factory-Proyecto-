@@ -5,7 +5,7 @@ import * as schema from "./schema";
 
 export type Db = NodePgDatabase<typeof schema>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
-/** Anything reads run on: the pool or an open transaction. */
+/** Cualquier cosa sobre la que leer: el pool o una transacción abierta. */
 export type Queryable = Db | Tx;
 
 export interface Database {

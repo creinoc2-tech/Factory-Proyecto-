@@ -3,7 +3,7 @@ import { LockIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { UserAvatar } from "@/components/user-avatar";
 
-/** One person as Account and Members show them: avatar, the login in the sans face, and one muted line under it. */
+/** Una persona tal como la muestran Account y Members: avatar, el login en la tipografía sans y una línea tenue debajo. */
 export function Person({ login, note }: { login: string; note: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -16,7 +16,7 @@ export function Person({ login, note }: { login: string; note: ReactNode }) {
   );
 }
 
-/** The role as plain text; the owner's carries a lock, since no one can change it. */
+/** El rol como texto simple; el del dueño lleva un candado, ya que nadie puede cambiarlo. */
 export function RoleMark({ role }: { role: Role }) {
   return (
     <span className="flex h-8 items-center gap-1.5 px-0.5 text-sm sm:h-7">

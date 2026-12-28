@@ -10,7 +10,7 @@ export type NetworkPolicy = { type: "allow-all" } | { type: "deny-all" } | { typ
 export type SandboxSource = { kind: "base-image" } | { kind: "snapshot"; snapshotId: SnapshotId };
 
 export interface CreateSandbox {
-  /** At most 64 characters, and not starting with `sbx-`. */
+  /** Como máximo 64 caracteres, y no puede empezar por `sbx-`. */
   name: string;
   groupId: SandboxGroupId;
   source: SandboxSource;
@@ -241,7 +241,7 @@ export class SandboxClient {
     return Download.parse(await this.call(() => this.api.download(id, path), TRANSIENT, this.timings.transferTimeoutMs)).data;
   }
 
-  /** The sandbox keeps running. */
+  /** El sandbox sigue funcionando. */
   async snapshot(id: SandboxId, opts: { name: string; ttlSeconds: number }): Promise<SnapshotInfo> {
     let snapshot = SnapshotRecord.parse(
       await this.call(() => this.api.snapshots.create({ sandboxId: id, kind: "filesystem", name: opts.name, ttlSeconds: opts.ttlSeconds }), RATE_LIMITED),
@@ -257,7 +257,7 @@ export class SandboxClient {
     return snapshot;
   }
 
-  /** Null only when Render answers 404: the snapshot was deleted, expired, or is not in that group. Any other failure throws. */
+  /** Devuelve null solo cuando Render responde 404: la instantánea se borró, caducó o no está en ese grupo. Cualquier otro fallo lanza error. */
   async getSnapshot(groupId: SandboxGroupId, id: SnapshotId): Promise<SnapshotInfo | null> {
     try {
       return SnapshotRecord.parse(await this.call(() => this.api.snapshots.get({ sandboxGroupId: groupId, snapshotId: id }), TRANSIENT));
@@ -309,7 +309,7 @@ export async function withTimeout<T>(pending: Promise<T>, ms: number): Promise<T
   }
 }
 
-/** Under bun-types, @types/node 26 types AbortSignal instances as `{}`; the runtime object has `aborted`. */
+/** Con bun-types, @types/node 26 tipa las instancias de AbortSignal como `{}`; el objeto en tiempo de ejecución tiene `aborted`. */
 const isAborted = (signal: AbortSignal): boolean => (signal as unknown as { aborted: boolean }).aborted;
 
 function toApiPolicy(policy: NetworkPolicy): SandboxNetworkPolicy {

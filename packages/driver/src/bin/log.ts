@@ -2,7 +2,7 @@ import { type AgentEvent, clip, encodeLine, LineProtocolError, SUMMARY_MAX } fro
 import { closeSync, fstatSync, fsyncSync, openSync, writeSync } from "node:fs";
 import type { Secrets } from "./secrets";
 
-/** One write(2) per line on an O_APPEND descriptor. */
+/** Un write(2) por línea sobre un descriptor O_APPEND. */
 export class LogWriter {
   private seq = 0;
   private written = 0;
@@ -12,7 +12,7 @@ export class LogWriter {
     private readonly secrets: Secrets,
   ) {}
 
-  /** Refuses a non-empty log: a second incarnation must never renumber a turn. */
+  /** Rechaza un log no vacío: una segunda encarnación nunca debe renumerar un turno. */
   static open(path: string, secrets: Secrets): LogWriter {
     const fd = openSync(path, "a", 0o644);
     if (fstatSync(fd).size !== 0) {

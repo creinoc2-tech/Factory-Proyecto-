@@ -263,7 +263,7 @@ function Field({ title, action, children }: { title: string; action?: ReactNode;
  * Names, purposes and times only: the page never holds a value, so none can reach the HTML. A value is typed into a
  * password field and posted once.
  */
-/** `invalid`: main's recipe did not parse; `recipe` is then the last good one kept, if any. */
+/** `invalid`: la receta de main no se pudo interpretar; `recipe` es entonces la última buena conservada, si la hay. */
 function Secrets({ repo, recipe, invalid, saved }: { repo: RepoFullName; recipe: Recipe | null; invalid: boolean; saved: RepoSecretInfo[] }) {
   const listed = recipe?.env ?? [];
   const savedOf = (name: string) => saved.find((s) => s.name === name) ?? null;
@@ -327,7 +327,7 @@ function SecretRow({ repo, name, saved, required, purpose }: { repo: RepoFullNam
 
 const shortHash = (hash: string) => hash.slice(0, 12);
 
-/** A recipe error read before errors ended as sentences still ends before the read time that follows it. */
+/** Un error de receta leído antes de que los errores terminaran en frases sigue terminando antes de la hora de lectura que le sigue. */
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 
 const jobLink = (job: string, label = "Open the job") => (

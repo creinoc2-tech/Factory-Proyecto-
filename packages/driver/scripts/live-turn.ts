@@ -341,7 +341,7 @@ try {
     log("turn 2 first segment", { end: first.kind, lines: lines2.length, types: countTypes(lines2) });
     const runnerPs = `ps -o pid,pgid,stat,user,args -u runner --no-headers || true`;
     const t2 = turnPaths(FACTORY_ROOT, turn2);
-    // Freeze the agent first, so it can't exit on its own when the driver's pipe closes: reap must do the cleanup.
+    // Congela al agente primero, para que no pueda salir solo al cerrarse la tubería del driver: reap debe hacer la limpieza.
     const freezeAndKill = `${runnerPs}; pg=$(sed 's/.*"pgid":\\([0-9]*\\).*/\\1/' ${q(t2.agentPid)}) && kill -STOP -"$pg" && kill -9 ${pid2}`;
     const killed = await sandboxes.exec(id, freezeAndKill);
     log("runner processes before kill", { ps: killed.stdout.trim() });

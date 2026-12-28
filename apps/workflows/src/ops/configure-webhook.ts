@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { Refused } from "../failure";
 
-/** `requestId` names the dashboard press, so its result is recorded where the setup page reads it. A run started by hand has none. */
+/** `requestId` nombra la pulsación del dashboard, así que su resultado se registra donde lo lee la página de setup. Una ejecución iniciada a mano no tiene ninguno. */
 export const ConfigureWebhookInput = z.strictObject({ requestId: z.uuid().optional() });
 export type ConfigureWebhookInput = z.infer<typeof ConfigureWebhookInput>;
 
@@ -17,7 +17,7 @@ export interface ConfigureWebhookDeps {
 
 export type ConfigureWebhookResult = { kind: "configured"; hook: HookConfig } | { kind: "no_hook"; step: string };
 
-/** Configures the webhook and records how the press ended: configured, no hook to point, or failed with the reason. */
+/** Configura el webhook y registra cómo terminó la pulsación: configurado, sin hook que apuntar o fallido con el motivo. */
 export async function configureWebhook(deps: ConfigureWebhookDeps, input: ConfigureWebhookInput = {}): Promise<ConfigureWebhookResult> {
   const record = async (result: Parameters<typeof recordWebhookRun>[2]) => {
     if (input.requestId) await recordWebhookRun(deps.db, input.requestId, result);
@@ -27,7 +27,7 @@ export async function configureWebhook(deps: ConfigureWebhookDeps, input: Config
     await record(result.kind === "configured" ? { outcome: "configured" } : { outcome: "no_hook", detail: result.step });
     return result;
   } catch (error) {
-    // configureWebhook runs once, with no retry, so a throw is how this press ended.
+    // configureWebhook corre una vez, sin reintentos, así que una excepción es cómo terminó esta pulsación.
     await record({ outcome: "failed", detail: error instanceof Error ? error.message : String(error) });
     throw error;
   }

@@ -21,7 +21,7 @@ const INTEGRATIONS: readonly { id: string; label: string; summary: string; href:
 
 type Status = "connected" | "partial" | "checking" | "failed" | "none";
 
-/** `action` names what the row's button does: a saved connection is fixed or finished, not set up from scratch. */
+/** `action` nombra qué hace el botón de la fila: una conexión guardada se corrige o se termina, no se configura desde cero. */
 const TONE: Record<Status, { tone: ConnectionTone; label: string; action: string }> = {
   connected: { tone: "on", label: "Connected", action: "Manage" },
   partial: { tone: "partial", label: "Incomplete", action: "Finish" },

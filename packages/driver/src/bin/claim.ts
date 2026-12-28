@@ -7,7 +7,7 @@ export interface ProcessIdentity {
   boot_id: string;
 }
 
-/** A zombie counts as dead: a SIGKILLed driver whose parent never reaped it. */
+/** Un zombi cuenta como muerto: un driver con SIGKILL cuyo padre nunca lo recogió. */
 export const identify: (pid: number) => ProcessIdentity | null = process.platform === "linux" ? procIdentity : psIdentity;
 
 function procIdentity(pid: number): ProcessIdentity | null {
@@ -22,7 +22,7 @@ function procIdentity(pid: number): ProcessIdentity | null {
   return { start_ticks: Number(fields[19]), boot_id: readFileSync("/proc/sys/kernel/random/boot_id", "latin1").trim() };
 }
 
-// Tests run the real driver on macOS, which has no /proc. lstart is read in UTC, since bun test and node disagree on the local zone.
+// Las pruebas corren el driver real en macOS, que no tiene /proc. lstart se lee en UTC, porque bun test y node no coinciden en la zona local.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 let darwinBoot: string | undefined;
 function psIdentity(pid: number): ProcessIdentity | null {
@@ -51,7 +51,7 @@ const isAlive = (owner: Owner) => {
   return now !== null && now.start_ticks === owner.start_ticks && now.boot_id === owner.boot_id;
 };
 
-/** One driver per turn, ever: link(2) fails with EEXIST for every claimant but the first, and owner.json is never removed. */
+/** Un solo driver por turno, para siempre: link(2) falla con EEXIST para todo pretendiente menos el primero, y owner.json nunca se borra. */
 export function claimTurn(paths: TurnPaths, self: Owner): "claimed" | "taken" {
   const draft = `${paths.owner}.${self.pid}`;
   writeFileSync(draft, JSON.stringify(self), { mode: 0o644 });

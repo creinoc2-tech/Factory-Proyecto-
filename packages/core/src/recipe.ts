@@ -3,7 +3,7 @@ import { LLM_TOKEN_PATTERN } from "./llm";
 
 export const RECIPE_PATH = ".factory/setup.json";
 
-/** Changes to these invalidate a warm image when the recipe names no warmKey of its own. */
+/** Los cambios en estos archivos invalidan una imagen warm cuando la receta no define su propio warmKey. */
 export const DEFAULT_WARM_KEY = [
   "**/bun.lock",
   "**/bun.lockb",
@@ -48,12 +48,12 @@ export type RecipeHash = z.infer<typeof RecipeHash>;
 
 export const recipeSchema = z
   .object({
-    /** apt packages. */
+    /** Paquetes apt. */
     system: z
       .array(z.string().regex(/^[a-z0-9][a-z0-9+.-]*$/, "Name apt packages by their package name."))
       .max(100)
       .optional(),
-    /** Installed only when the sandbox lacks them or has another version. */
+    /** Se instalan solo si el sandbox no los tiene o tiene otra versión. */
     runtimes: z.object({ node: version.optional(), bun: version.optional(), python: version.optional() }).strict().optional(),
     setup: z.array(command).max(50),
     checks: z.object({ test: command.optional(), lint: command.optional(), typecheck: command.optional(), build: command.optional() }).strict(),
@@ -71,7 +71,7 @@ const EXAMPLES: Partial<Record<string, string>> = { checks: '{ "test": "bun test
 
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 
-/** A schema issue in words an owner can act on, ending as a sentence: what is missing, unknown or of the wrong kind. */
+/** Un problema de esquema en palabras sobre las que un dueño puede actuar, terminando como una frase: qué falta, sobra o es del tipo equivocado. */
 function issueText(issue: z.core.$ZodIssue | undefined): string {
   if (!issue) return "The recipe is not valid.";
   const at = issue.path.join(".");
@@ -88,7 +88,7 @@ function issueText(issue: z.core.$ZodIssue | undefined): string {
   return `${at || "recipe"}: ${sentence(issue.message)}`;
 }
 
-/** The recipe in a setup.json's text, or why it is not one. */
+/** La receta en el texto de un setup.json, o por qué no lo es. */
 export function parseRecipe(text: string): RecipeParse {
   let json: unknown;
   try {
@@ -125,12 +125,12 @@ const canonical = (value: unknown): unknown =>
       ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, canonical(v)]))
       : value;
 
-/** The same text for recipes that mean the same, whatever their key order; a hash of it names the warm snapshot. */
+/** El mismo texto para recetas que significan lo mismo, sin importar el orden de las claves; un hash de él nombra la instantánea warm. */
 export const canonicalRecipe = (recipe: Recipe) => JSON.stringify(canonical(recipe));
 
 export const requiredEnv = (recipe: Recipe | undefined) => (recipe?.env ?? []).filter((e) => e.required).map((e) => e.name);
 
-/** The required env names no secret has been saved for yet. */
+/** Los nombres de variables de entorno requeridas para los que todavía no se guardó un secreto. */
 export const missingEnv = (recipe: Recipe | undefined, set: readonly string[]) => requiredEnv(recipe).filter((name) => !set.includes(name));
 
 /**
@@ -177,18 +177,18 @@ export function redactSecrets(text: string, secrets: readonly string[]): string 
   return values.reduce((out, value) => out.split(value).join("[redacted]"), text);
 }
 
-// btoa takes Latin-1, so UTF-8 bytes go through as char codes; core avoids Node's Buffer to run anywhere.
+// btoa usa Latin-1, así que los bytes UTF-8 pasan como char codes; core evita el Buffer de Node para correr en cualquier lado.
 const b64 = (text: string) => btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(""));
 const run = (text: string) => `bash -c "$(echo ${b64(text)} | base64 -d)"`;
 
 const UV_PYTHON_DIR = "/opt/uv-python";
 
-/** A grep that passes when a `--version` line is the pin or a patch of it: 1.2 matches 1.2.4, not 1.20. */
+/** Un grep que pasa cuando una línea de `--version` es la versión fijada o un parche de ella: 1.2 coincide con 1.2.4, no con 1.20. */
 export const versionIs = (prefix: string, pin: string) => `grep -q '^${prefix}${pin.replaceAll(".", "\\.")}\\(\\.\\|$\\)'`;
 
 const pythonIs = (pin: string) => versionIs("Python ", pin);
 
-/** Fails the build when python3 on PATH is not the pinned version, whatever the install did. */
+/** Hace fallar el build cuando python3 en PATH no es la versión fijada, pase lo que pase con la instalación. */
 export const pythonPinCheck = (pin: string) =>
   `python3 --version 2>&1 | ${pythonIs(pin)} || { echo "python3 is $(python3 --version 2>&1), not the pinned ${pin}"; exit 13; }`;
 
@@ -234,7 +234,7 @@ export function recipeEgress(recipe: Recipe): string[] {
   return [...new Set([...(recipe.hosts ?? []), ...runtimes, ...system])].sort();
 }
 
-/** Where the build script keeps its log, exit code and check results in the sandbox. */
+/** Dónde guarda el script de build su log, su código de salida y los resultados de los checks en el sandbox. */
 export const BUILD_DIR = "/work/onboarding";
 export const BUILD_FILES = { script: `${BUILD_DIR}/build.sh`, log: `${BUILD_DIR}/build.log`, code: `${BUILD_DIR}/build.code`, checks: `${BUILD_DIR}/checks.tsv` } as const;
 
@@ -293,10 +293,10 @@ function commandShell(user: string | null, secrets: SetupSecrets | null): string
 export const secretsFile = (secrets: readonly { name: string; value: string }[]) => secrets.map(({ name, value }) => `${secretVar(envName(name))}=${q(value)}\n`).join("");
 
 /**
- * The script a build sandbox runs in the repo: system packages, missing runtimes, then each setup
- * command, stopping at the first that fails. With `checks`, every check command runs after and its
- * exit code goes to checks.tsv; a failing check does not fail the build. Commands travel base64
- * encoded, so no quoting in them can break the script. It runs as root; with a `user`, the setup and
+ * El script que ejecuta un sandbox de build en el repo: paquetes del sistema, runtimes que falten,
+ * luego cada comando de setup, deteniéndose en el primero que falle. Con `checks`, cada comando de
+ * check corre después y su código de salida va a checks.tsv; un check que falla no hace fallar el build.
+ * Los comandos viajan en base64, así ningún entrecomillado dentro de ellos puede romper el script. It runs as root; with a `user`, the setup and
  * check commands run as that user, so what they install in the checkout belongs to the agent.
  */
 export function buildScript(recipe: Recipe, repoDir: string, { checks, user, secrets = null }: { checks: boolean; user: string | null; secrets?: SetupSecrets | null }) {

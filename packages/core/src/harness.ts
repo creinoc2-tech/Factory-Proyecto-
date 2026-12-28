@@ -27,12 +27,12 @@ const model = (id: string, label: string) => ({ id, label });
 export const HARNESSES: Record<HarnessId, HarnessSpec> = {
   claude: {
     id: "claude",
-    label: "Claude Code",
-    methods: ["api_key", "subscription"],
-    signIn: "setup_token",
+    label: "DeepSeek",
+    methods: ["api_key"],
+    signIn: null,
     serverKey: true,
-    models: [model("claude-fable-5-2", "Fable 5.2"), model("claude-opus-5-5", "Opus 5.5"), model("claude-sonnet-5-5", "Sonnet 5.5"), model("claude-haiku-5-5", "Haiku 5.5")],
-    egress: { proxy: [], api_key: ["api.anthropic.com"], subscription: ["api.anthropic.com"] },
+    models: [model("deepseek-chat", "DeepSeek Chat"), model("deepseek-reasoner", "DeepSeek Reasoner"), model("deepseek-flash", "DeepSeek Flash"), model("deepseek-v4-pro", "DeepSeek V4 Pro")],
+    egress: { proxy: [], api_key: ["api.deepseek.com"], subscription: ["api.deepseek.com"] },
     loginEgress: [],
   },
   codex: {
@@ -153,8 +153,9 @@ export const API_KEY_LIMITS = { min: 8, max: 512 } as const;
 
 export type ApiKeyCheck = { kind: "ok"; key: string } | { kind: "refused"; reason: string };
 
+const DEEPSEEK_KEY_START = "sk-";
 const ANTHROPIC_KEY_START = "sk-ant-api";
-const KEY_PREFIX: Record<ProviderId, string | null> = { claude: ANTHROPIC_KEY_START, codex: "sk-", cursor: null, grok: "xai-" };
+const KEY_PREFIX: Record<ProviderId, string | null> = { claude: DEEPSEEK_KEY_START, codex: "sk-", cursor: null, grok: "xai-" };
 
 export const SETUP_TOKEN_PATTERN = /^sk-ant-oat\d{2}-[A-Za-z0-9_-]{20,}$/;
 const SETUP_TOKEN_START = "sk-ant-oat";

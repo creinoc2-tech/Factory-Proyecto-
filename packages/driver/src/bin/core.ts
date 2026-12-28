@@ -433,8 +433,8 @@ class Step {
   }
 
   /**
-   * Claude announces a tool with an empty input and a placeholder title ("Terminal") and streams the real
-   * ones in later updates, so tool.started waits for the first non-empty input, or for the tool's end.
+   * Claude anuncia una herramienta con entrada vacía y un título de relleno ("Terminal") y transmite las
+   * reales en actualizaciones posteriores; por eso tool.started espera la primera entrada no vacía, o el fin de la herramienta.
    */
   private tool(raw: unknown, update: "tool_call" | "tool_call_update") {
     const call = ToolCall.safeParse(raw);
@@ -562,7 +562,7 @@ type PlanStatus = "pending" | "in_progress" | "completed";
 const hasInput = (value: unknown) => value !== undefined && value !== null && !(typeof value === "object" && Object.keys(value).length === 0);
 const preview = (value: unknown) => clip(typeof value === "string" ? value : (JSON.stringify(value ?? null) ?? "null"), PREVIEW_MAX);
 
-/** Exact only for a single contiguous edit. */
+/** Exacto solo para una sola edición contigua. */
 export function lineDelta(oldText: string, newText: string): { added: number; removed: number } {
   const lines = (text: string) => (text === "" ? [] : text.replace(/\n$/, "").split("\n"));
   const a = lines(oldText);
